@@ -5,6 +5,7 @@ export const LAST_ORDER_KEY = "nuriba_last_order";
 
 export interface LastOrder {
   orderNumber: string | null;
+  phoneLast4?: string;
   name: string;
   items: { name: string; quantity: number; price: number }[];
   subtotal: number;
