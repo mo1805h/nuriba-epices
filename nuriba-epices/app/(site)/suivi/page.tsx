@@ -60,7 +60,12 @@ export default function SuiviPage() {
     });
     if (!silent) setLoading(false);
     if (err) {
-      if (!silent) setError("Une erreur est survenue. Réessayez dans un instant.");
+      if (!silent)
+        setError(
+          err.message?.includes("Trop de tentatives")
+            ? "Trop de tentatives. Réessayez dans une heure ou écrivez-nous sur WhatsApp."
+            : "Une erreur est survenue. Réessayez dans un instant."
+        );
       return;
     }
     if (!data) {
