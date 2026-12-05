@@ -49,6 +49,17 @@ export default function MerciPage() {
                   Commande n° <b className="text-gold">{order.orderNumber}</b>
                 </p>
               )}
+              {order.orderNumber && (
+                <div className="mt-4">
+                  <Link
+                    href={`/suivi?n=${encodeURIComponent(order.orderNumber)}${order.phoneLast4 ? `&t=${order.phoneLast4}` : ""}`}
+                    className="inline-block rounded-full bg-gold px-5 py-2 text-xs font-bold text-deep-green"
+                  >
+                    📦 Suivre ma commande
+                  </Link>
+                  <p className="mt-2 text-xs text-white/70">Gardez votre numéro de commande pour suivre la livraison.</p>
+                </div>
+              )}
             </div>
 
             <div className={`rounded-2xl border-2 p-5 ${blocked ? "border-[#25D366] bg-green-50" : "border-border-soft bg-white"}`}>

@@ -121,6 +121,7 @@ export default function CheckoutModal({ onClose }: { onClose: () => void }) {
 
     const last: LastOrder = {
       orderNumber,
+      phoneLast4: p.replace(/[^\d]/g, "").slice(-4),
       name: n,
       items: items.map((it) => ({ name: it.name, quantity: it.quantity, price: it.price })),
       subtotal: totalPrice,
