@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { PUBLIC_PRODUCT_COLUMNS } from "@/lib/product-columns";
 
 // Public URL of the live site. Used for canonical links, sitemap and Google data.
 export const SITE_URL = (
@@ -102,7 +103,7 @@ export async function getInitialSiteData() {
     if (!sb) return null;
     const [settings, products, promotions, bundles] = await Promise.all([
       sb.from("site_settings").select("*").eq("id", 1).maybeSingle(),
-      sb.from("products").select("*").order("sort_order", { ascending: true }),
+      sb.from("products").select(PUBLIC_PRODUCT_COLUMNS).order("sort_order", { ascending: true }),
       sb.from("promotions").select("*").order("created_at", { ascending: false }),
       sb.from("bundles").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: true }),
     ]);

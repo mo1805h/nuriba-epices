@@ -10,6 +10,7 @@ import {
 import { Pack, Product, SiteSettings } from "@/types";
 import { siteSettings as initialSettings } from "@/data/mock-data";
 import { supabase } from "@/lib/supabase";
+import { PUBLIC_PRODUCT_COLUMNS } from "@/lib/product-columns";
 import { Promotion, Pricing, pricingFor } from "@/lib/promotions";
 import { applyTheme, getTheme } from "@/lib/themes";
 
@@ -357,7 +358,7 @@ export function SettingsProvider({
     async function loadProducts() {
       const { data, error } = await supabase
         .from("products")
-        .select("*")
+        .select(PUBLIC_PRODUCT_COLUMNS)
         .order("sort_order", { ascending: true });
 
       if (cancelled) return;
