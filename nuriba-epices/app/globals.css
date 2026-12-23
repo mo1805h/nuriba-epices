@@ -215,3 +215,58 @@ body {
   .festive-rise { transform: translateY(calc(var(--rest, 120px) * -1)); }
   .festive-flip { transform: rotate(25deg); }
 }
+
+/* ------------------------------------------------------------------ */
+/* Festive hero (Noël / Nouvel An), see components/festive/festive-hero */
+/* ------------------------------------------------------------------ */
+@font-face {
+  font-family: "Great Vibes";
+  src: url("/fonts/great-vibes.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("/fonts/cormorant-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("/fonts/cormorant-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+.font-script { font-family: "Great Vibes", "Snell Roundhand", cursive; font-weight: 400; }
+.font-elegant { font-family: "Cormorant Garamond", Georgia, serif; }
+
+.festive-hero { --s: 0.6; --mx: 0; --my: 0; }
+@media (min-width: 768px) { .festive-hero { --s: 1; } }
+
+/* layers drift with the mouse: deeper layers move more */
+.festive-layer {
+  transform: translate3d(calc(var(--mx) * var(--depth, 10) * -0.6px), calc(var(--my) * var(--depth, 10) * -0.4px), 0);
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes festive-hang { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
+.festive-hang { transform-origin: 50% 0; animation: festive-hang 7s ease-in-out infinite alternate; }
+
+@keyframes festive-bokeh {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.85; }
+  50% { transform: translate3d(14px, -10px, 0); opacity: 1; }
+}
+.festive-bokeh { animation: festive-bokeh 20s ease-in-out infinite; will-change: transform, opacity; }
+
+@keyframes festive-drop {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: 0.9; }
+  90% { opacity: 0.9; }
+  to { transform: translate3d(-40px, 860px, 0) rotate(var(--spin, 60deg)); opacity: 0; }
+}
+.festive-drop { animation: festive-drop 20s linear infinite; will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-layer { transform: none; transition: none; }
+  .festive-drop { display: none; }
+}

@@ -6,7 +6,6 @@ import { useState } from "react";
 import { useCart } from "@/context/cart-context";
 import { useSettings } from "@/context/settings-context";
 import CartDrawer from "@/components/cart/cart-drawer";
-import FestiveGarland from "@/components/festive/festive-garland";
 
 const NAV_LINKS = [
   { href: "/", label: "Accueil" },
@@ -95,7 +94,6 @@ export default function Header() {
             ))}
           </nav>
         )}
-        <FestiveGarland />
       </header>
       <CartDrawer />
     </>

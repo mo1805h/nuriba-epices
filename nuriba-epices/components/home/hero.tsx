@@ -4,9 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSettings } from "@/context/settings-context";
 import FestiveSky, { FestiveGreeting } from "@/components/festive/festive-sky";
+import FestiveHero from "@/components/festive/festive-hero";
+import { useDecor } from "@/components/festive/use-decor";
 
 export default function Hero() {
   const { settings } = useSettings();
+  const decor = useDecor();
+
+  // Noël and Nouvel An get their own full festive hero
+  if (decor === "noel" || decor === "nouvel-an") return <FestiveHero decor={decor} />;
 
   return (
     <section className="relative overflow-hidden min-h-[600px] flex items-center">
