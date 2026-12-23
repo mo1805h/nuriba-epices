@@ -59,7 +59,7 @@ function Confetti({ colors, seed, count, shapes }: { colors: string[]; seed: num
   const pieces = Array.from({ length: count }, (_, i) => {
     const shape = shapes[i % shapes.length];
     const size =
-      shape === "ribbon" ? { w: 3, h: 13 + rnd() * 8 } : shape === "dot" ? { w: 6, h: 6 } : { w: 6 + rnd() * 3, h: 9 + rnd() * 4 };
+      shape === "ribbon" ? { w: 4, h: 16 + rnd() * 10 } : shape === "dot" ? { w: 7, h: 7 } : { w: 8 + rnd() * 4, h: 11 + rnd() * 5 };
     return {
       shape,
       ...size,
@@ -309,13 +309,13 @@ const SCENES: Record<Decor, () => ReactNode> = {
   "nouvel-an": () => (
     <>
       <Fireworks />
-      <Confetti seed={2027} count={30} colors={["#ffffff", "#c7d2fe", "#a5b4fc", "#fbcfe8", "#e11d48", "#2f9e57"]} shapes={["rect", "ribbon", "rect", "dot"]} />
+      <Confetti seed={2027} count={38} colors={["#ffffff", "#c7d2fe", "#a5b4fc", "#fbcfe8", "#e11d48", "#2f9e57"]} shapes={["rect", "ribbon", "rect", "dot"]} />
       <Stars seed={31} count={6} color="#ffffff" area={[50, 96]} />
     </>
   ),
   independance: () => (
     <>
-      <Confetti seed={1960} count={26} colors={["#ef2b2d", "#009e49", "#ffffff", "#ef2b2d", "#009e49"]} shapes={["ribbon", "ribbon", "rect"]} />
+      <Confetti seed={1960} count={34} colors={["#ef2b2d", "#009e49", "#ffffff", "#ef2b2d", "#009e49"]} shapes={["ribbon", "ribbon", "rect"]} />
       <Stars seed={811} count={5} color="#f2c94c" area={[50, 96]} />
     </>
   ),

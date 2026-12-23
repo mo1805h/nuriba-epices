@@ -29,7 +29,8 @@ const WIRE: Record<Decor, string> = {
 };
 
 function delay(n: number) {
-  return { animationDelay: `${((n * 7) % 11) * 0.23}s` };
+  // negative delay: every piece starts mid-animation, none waits at full brightness
+  return { animationDelay: `-${((n * 7) % 11) * 0.23}s` };
 }
 
 /* ---------- ornaments, drawn hanging from (x, y) ---------- */
@@ -37,7 +38,7 @@ function delay(n: number) {
 function Bulb({ x, y, fill, n }: { x: number; y: number; fill: string; n: number }) {
   return (
     <g className="festive-anim festive-twinkle" style={delay(n)}>
-      <circle cx={x} cy={y + 9} r="9" fill={fill} className="festive-anim festive-glow" style={delay(n)} />
+      <circle cx={x} cy={y + 9} r="9" fill={fill} className="festive-anim festive-glow" opacity="0.2" style={delay(n)} />
       <rect x={x - 2} y={y} width="4" height="3.4" rx="0.8" fill="#1f4d2e" />
       <ellipse cx={x} cy={y + 9} rx="3.8" ry="5.6" fill={fill} />
       <ellipse cx={x - 1.2} cy={y + 7} rx="1" ry="1.8" fill="#ffffff" opacity="0.55" />
@@ -55,7 +56,7 @@ function Sparkle({ x, y, fill, n }: { x: number; y: number; fill: string; n: num
   return (
     <g className="festive-anim festive-twinkle" style={delay(n)}>
       <line x1={x} y1={y} x2={x} y2={cy - 6} stroke={fill} strokeWidth="0.6" opacity="0.7" />
-      <circle cx={x} cy={cy} r="8" fill={fill} className="festive-anim festive-glow" style={delay(n)} />
+      <circle cx={x} cy={cy} r="8" fill={fill} className="festive-anim festive-glow" opacity="0.2" style={delay(n)} />
       <path d={starPath(x, cy, 6.5)} fill={fill} />
     </g>
   );
@@ -100,7 +101,7 @@ function Lantern({ x, y, glass, n }: { x: number; y: number; glass: string; n: n
   return (
     <g className="festive-anim festive-swing" style={delay(n)}>
       <line x1={x} y1={y} x2={x} y2={y + 3} stroke="#e9dcc0" strokeWidth="0.8" />
-      <circle cx={x} cy={y + 12} r="10" fill="#fff4dc" className="festive-anim festive-glow" style={delay(n)} />
+      <circle cx={x} cy={y + 12} r="10" fill="#fff4dc" className="festive-anim festive-glow" opacity="0.2" style={delay(n)} />
       <path d={`M${x - 3} ${y + 3} L${x + 3} ${y + 3} L${x + 4.5} ${y + 6} L${x - 4.5} ${y + 6} Z`} fill="#1f4d3a" />
       <rect x={x - 4.5} y={y + 6} width="9" height="11" rx="3.5" fill={glass} />
       <line x1={x} y1={y + 6} x2={x} y2={y + 17} stroke="#1f4d3a" strokeWidth="0.7" opacity="0.6" />
