@@ -497,6 +497,10 @@ function Lantern({ id, size, string, metal }: { id: string; size: number; string
           <stop offset="55%" stopColor="#ffe6b8" />
           <stop offset="100%" stopColor="#d9a56a" />
         </radialGradient>
+        <radialGradient id={`${id}-spill`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ffe9c4" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#ffe9c4" stopOpacity="0" />
+        </radialGradient>
         <linearGradient id={`${id}-metal`} x1="0" x2="1">
           <stop offset="0%" stopColor={metal} />
           <stop offset="35%" stopColor="#8f9a92" />
@@ -509,7 +513,9 @@ function Lantern({ id, size, string, metal }: { id: string; size: number; string
       </defs>
       <Thread x={x0 + w / 2} y={y0 + h * 0.02} />
       {/* soft light spilling around the lantern */}
-      <ellipse cx={x0 + w / 2} cy={y0 + h * 0.55} rx={w * 1.1} ry={h * 0.6} fill="#ffe9c4" opacity="0.12" className="festive-anim festive-flicker" />
+      <g opacity="0.55">
+        <ellipse cx={x0 + w / 2} cy={y0 + h * 0.55} rx={w * 1.2} ry={h * 0.62} fill={`url(#${id}-spill)`} className="festive-anim festive-flicker" />
+      </g>
       {/* ring and dome */}
       <circle cx={x0 + w / 2} cy={y0 + h * 0.04} r={w * 0.06} fill="none" stroke={metal} strokeWidth="2" />
       <path d={`M${x0 + w * 0.5} ${y0 + h * 0.07} C${x0 + w * 0.82} ${y0 + h * 0.12} ${x0 + w * 0.9} ${y0 + h * 0.24} ${x0 + w * 0.86} ${y0 + h * 0.3} L${x0 + w * 0.14} ${y0 + h * 0.3} C${x0 + w * 0.1} ${y0 + h * 0.24} ${x0 + w * 0.18} ${y0 + h * 0.12} ${x0 + w * 0.5} ${y0 + h * 0.07} Z`} fill={`url(#${id}-metal)`} />
