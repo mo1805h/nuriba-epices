@@ -21,7 +21,7 @@ export default function AdminTheme() {
         )}
       </div>
       <p className="text-sm text-muted">
-        Choisissez un thème : les couleurs du site changent pour tout le monde en quelques secondes. Vous pouvez revenir aux couleurs NURIBA d&apos;origine à tout moment.
+        Choisissez un thème : les couleurs et les décorations de fête du site changent pour tout le monde en quelques secondes. Vous pouvez revenir aux couleurs NURIBA d&apos;origine à tout moment.
       </p>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

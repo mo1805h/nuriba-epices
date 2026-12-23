@@ -3,9 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSettings } from "@/context/settings-context";
+import FestiveHero from "@/components/festive/festive-hero";
+import { useDecor } from "@/components/festive/use-decor";
 
 export default function Hero() {
   const { settings } = useSettings();
+  const decor = useDecor();
+
+  // every festive theme gets its own full scene
+  if (decor) return <FestiveHero decor={decor} />;
 
   return (
     <section className="relative overflow-hidden min-h-[600px] flex items-center">

@@ -12,7 +12,7 @@ import { siteSettings as initialSettings } from "@/data/mock-data";
 import { supabase } from "@/lib/supabase";
 import { PUBLIC_PRODUCT_COLUMNS } from "@/lib/product-columns";
 import { Promotion, Pricing, pricingFor } from "@/lib/promotions";
-import { applyTheme, getTheme } from "@/lib/themes";
+import { THEMES, applyTheme, getTheme } from "@/lib/themes";
 
 // ---------------------------------------------------------------------------
 // SETTINGS CONTEXT
@@ -227,6 +227,8 @@ interface SettingsContextValue {
   getPricing: (product: Product) => Pricing;
   bundles: Pack[];
   reloadBundles: () => Promise<void>;
+  /** Theme shown right now: the saved theme, or a ?theme=… preview (never saved). */
+  activeThemeId: string;
 }
 
 export interface InitialSiteData {
@@ -288,10 +290,19 @@ export function SettingsProvider({
     reloadPromotions();
   }, []);
 
+  // Preview a theme with ?theme=noel (or nouvel-an…) without saving it.
+  // Kept outside `settings` on purpose, so the auto-save never writes it.
+  const [previewTheme, setPreviewTheme] = useState<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("theme");
+    if (id && THEMES.some((t) => t.id === id)) setPreviewTheme(id);
+  }, []);
+  const activeThemeId = previewTheme ?? settings.theme;
+
   // Apply the seasonal color theme whenever it changes
   useEffect(() => {
-    applyTheme(getTheme(settings.theme));
-  }, [settings.theme]);
+    applyTheme(getTheme(activeThemeId));
+  }, [activeThemeId]);
 
   function getPricing(product: Product): Pricing {
     return pricingFor(product, promotions);
@@ -487,6 +498,7 @@ export function SettingsProvider({
         getPricing,
         bundles,
         reloadBundles,
+        activeThemeId,
       }}
     >
       {children}

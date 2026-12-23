@@ -4,6 +4,7 @@ import { useSettings } from "@/context/settings-context";
 import { formatFCFA } from "@/lib/utils";
 import Link from "next/link";
 import { isRunning } from "@/lib/promotions";
+import { FestiveBannerTexture } from "@/components/festive/festive-sky";
 
 export default function PromoBanner() {
   const { settings, promotions, bundles: packs, products } = useSettings();
@@ -27,8 +28,9 @@ export default function PromoBanner() {
         <Link
           key={p.id}
           href="/produits"
-          className="mb-3 flex flex-col items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-deep-green to-spice px-6 py-4 text-center transition-transform hover:scale-[1.01] sm:flex-row sm:text-left"
+          className="relative isolate overflow-hidden mb-3 flex flex-col items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-deep-green to-spice px-6 py-4 text-center transition-transform hover:scale-[1.01] sm:flex-row sm:text-left"
         >
+          <FestiveBannerTexture />
           <div className="flex items-center gap-3">
             <span className="text-2xl">🔥</span>
             <div>
@@ -47,8 +49,8 @@ export default function PromoBanner() {
 
       {/* PROMOTION 1: LAUNCH OFFER */}
       {settings.promoBannerActive && (
-        <div className="flex flex-col items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-spice to-[#a83200] px-6 py-4 text-center sm:flex-row sm:text-left">
-          
+        <div className="relative isolate overflow-hidden flex flex-col items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-spice to-[#a83200] px-6 py-4 text-center sm:flex-row sm:text-left">
+          <FestiveBannerTexture />
           <div className="flex items-center gap-3">
             <span className="text-2xl">🎉</span>
 
@@ -71,8 +73,8 @@ export default function PromoBanner() {
 
       {/* PROMOTION 2: BUNDLE OFFER */}
       {settings.bundleBannerActive && bundle && (
-        <div className="mt-3 flex flex-col items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-mid-green to-[#0e2a1a] px-6 py-4 text-center sm:flex-row sm:text-left">
-
+        <div className="relative isolate overflow-hidden mt-3 flex flex-col items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-mid-green to-[#0e2a1a] px-6 py-4 text-center sm:flex-row sm:text-left">
+          <FestiveBannerTexture />
           <div>
             <p className="text-sm font-bold text-white">
               {bundle.name}
