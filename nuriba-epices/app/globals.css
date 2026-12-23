@@ -98,3 +98,59 @@ body {
   letter-spacing: 0.025em;
   color: var(--color-muted);
 }
+
+/* ------------------------------------------------------------------ */
+/* Festive decorations (Noël / Nouvel An themes, see components/festive) */
+/* ------------------------------------------------------------------ */
+@keyframes festive-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@keyframes festive-glow {
+  0%, 100% { opacity: 0.32; }
+  50% { opacity: 0.05; }
+}
+@keyframes festive-fall {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--drift, 0px), 760px, 0); }
+}
+@keyframes festive-spin {
+  to { rotate: 360deg; }
+}
+@keyframes festive-sparkle {
+  0%, 100% { opacity: 0; transform: scale(0.4); }
+  50% { opacity: 0.9; transform: scale(1); }
+}
+
+.festive-bulb { animation: festive-twinkle 2.6s ease-in-out infinite; }
+.festive-bulb .festive-glow { animation: inherit; animation-name: festive-glow; }
+.festive-fall { animation-name: festive-fall; animation-timing-function: linear; animation-iteration-count: infinite; will-change: transform; }
+.festive-fall.festive-spin { animation-name: festive-fall, festive-spin; }
+.festive-sparkle { opacity: 0; animation: festive-sparkle 3.2s ease-in-out infinite; }
+
+/* Light festive texture on promo banners */
+.festive-banner-noel {
+  background-image:
+    radial-gradient(circle at 12% 30%, rgb(255 255 255 / 0.16) 0 2px, transparent 3px),
+    radial-gradient(circle at 38% 75%, rgb(255 255 255 / 0.12) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 70% 20%, rgb(255 255 255 / 0.14) 0 2px, transparent 3px),
+    radial-gradient(circle at 90% 65%, rgb(255 255 255 / 0.12) 0 1.5px, transparent 2.5px);
+  background-size: 140px 60px;
+}
+.festive-banner-nouvel-an {
+  background-image:
+    radial-gradient(circle at 15% 35%, rgb(199 210 254 / 0.35) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 55% 70%, rgb(255 255 255 / 0.22) 0 1px, transparent 2px),
+    radial-gradient(circle at 85% 25%, rgb(253 164 175 / 0.3) 0 1.5px, transparent 2.5px);
+  background-size: 120px 56px;
+}
+
+/* No movement for people who ask their device for less motion:
+   lights stay on, snow and confetti stay still, sparkles hidden. */
+@media (prefers-reduced-motion: reduce) {
+  .festive-bulb,
+  .festive-bulb .festive-glow,
+  .festive-fall { animation: none; }
+  .festive-sparkle { display: none; }
+  .festive-fall { transform: translateY(var(--rest, 120px)); rotate: 25deg; }
+}

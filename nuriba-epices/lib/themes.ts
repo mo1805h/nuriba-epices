@@ -2,6 +2,8 @@ export interface Theme {
   id: string;
   name: string;
   emoji: string;
+  /** Festive decorations shown on the site with this theme (garland, snow, confetti). */
+  decor?: "noel" | "nouvel-an";
   colors: {
     deepGreen: string; // main color (header, buttons)
     midGreen: string; // hover / secondary
@@ -38,6 +40,7 @@ export const THEMES: Theme[] = [
     id: "noel",
     name: "Noël",
     emoji: "🎄",
+    decor: "noel",
     colors: {
       deepGreen: "#14532d",
       midGreen: "#b91c1c",
@@ -70,6 +73,7 @@ export const THEMES: Theme[] = [
     id: "nouvel-an",
     name: "Nouvel An",
     emoji: "🎆",
+    decor: "nouvel-an",
     colors: {
       deepGreen: "#1e1b4b",
       midGreen: "#3730a3",

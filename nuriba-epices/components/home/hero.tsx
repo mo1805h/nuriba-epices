@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSettings } from "@/context/settings-context";
+import FestiveSky, { FestiveGreeting } from "@/components/festive/festive-sky";
 
 export default function Hero() {
   const { settings } = useSettings();
@@ -23,9 +24,13 @@ export default function Hero() {
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-black/20" />
       </div>
 
+      {/* Snow / confetti when a festive theme is on (behind the text) */}
+      <FestiveSky />
+
       {/* Content */}
       <div className="relative z-10 mx-auto max-w-7xl px-6 py-24 md:px-8 md:py-32">
         <div className="max-w-xl animate-fade-up">
+          <FestiveGreeting />
           <Image
             src={settings.logo}
             alt={settings.siteName}
