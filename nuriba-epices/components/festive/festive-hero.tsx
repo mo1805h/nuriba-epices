@@ -920,11 +920,11 @@ function SaintValentinHero() {
       <HangingObject left="62%" w={66} h={210} depth={10} blur={2} swing={6} delay={1}>
         <GlassHeart id="h-far" size={46} string={150} finish={FINISH.pearl} />
       </HangingObject>
-      <HangingObject left="74%" w={150} h={230} depth={22} swing={6.8} delay={0.4}>
-        <GlassHeart id="h-big" size={130} string={90} finish={{ base: "#c8102e", light: "#ff7a8a", dark: "#4a0410" }} />
+      <HangingObject left="75%" w={190} h={270} depth={22} swing={6.8} delay={0.4}>
+        <GlassHeart id="h-big" size={170} string={90} finish={{ base: "#c8102e", light: "#ff7a8a", dark: "#4a0410" }} />
       </HangingObject>
-      <HangingObject left="88%" w={110} h={330} depth={26} swing={7.4} delay={2.2}>
-        <GlassHeart id="h-rose" size={90} string={230} finish={{ base: "#f4a7b9", light: "#ffffff", dark: "#9c3d55" }} />
+      <HangingObject left="90%" w={130} h={360} depth={26} swing={7.4} delay={2.2}>
+        <GlassHeart id="h-rose" size={110} string={240} finish={{ base: "#f4a7b9", light: "#ffffff", dark: "#9c3d55" }} />
       </HangingObject>
       <Petals seed={14} />
     </HeroShell>
