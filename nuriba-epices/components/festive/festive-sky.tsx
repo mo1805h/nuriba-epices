@@ -1,27 +1,37 @@
 "use client";
 
+import type { CSSProperties, ReactNode } from "react";
+import type { Decor } from "@/lib/themes";
 import { useDecor, seeded, wishYear } from "./use-decor";
 
-// Snow (Christmas) or confetti + sparkles (New Year) falling over the hero image.
-// Sits behind the hero text and buttons, never catches clicks.
+// What moves over the hero image, one scene per theme. Everything sits behind
+// the hero text and buttons and never catches clicks.
+
+type Vars = CSSProperties & Record<`--${string}`, string>;
+
+/* ------------------------------ Noël: snow ------------------------------ */
 
 function Snow() {
   const rnd = seeded(42);
-  const flakes = Array.from({ length: 26 }, () => ({
-    left: rnd() * 100,
-    size: 3 + rnd() * 5,
-    duration: 9 + rnd() * 9,
-    delay: -rnd() * 18,
-    drift: (rnd() - 0.5) * 60,
-    opacity: 0.45 + rnd() * 0.45,
-    rest: 20 + rnd() * 540,
-  }));
+  const flakes = Array.from({ length: 34 }, (_, i) => {
+    const far = i % 3 === 0; // a far layer: smaller, softer, slower
+    return {
+      far,
+      left: rnd() * 100,
+      size: far ? 2 + rnd() * 2 : 4 + rnd() * 4,
+      duration: far ? 16 + rnd() * 8 : 9 + rnd() * 7,
+      delay: -rnd() * 20,
+      drift: (rnd() - 0.5) * 70,
+      opacity: far ? 0.35 + rnd() * 0.2 : 0.6 + rnd() * 0.35,
+      rest: 20 + rnd() * 540,
+    };
+  });
   return (
     <>
       {flakes.map((f, i) => (
         <span
           key={i}
-          className="festive-fall absolute -top-3 rounded-full bg-white"
+          className={`festive-anim festive-fall absolute -top-3 rounded-full bg-white ${f.far ? "blur-[1px]" : ""}`}
           style={
             {
               left: `${f.left}%`,
@@ -32,7 +42,7 @@ function Snow() {
               animationDelay: `${f.delay}s`,
               "--drift": `${f.drift}px`,
               "--rest": `${f.rest}px`,
-            } as React.CSSProperties
+            } as Vars
           }
         />
       ))}
@@ -40,102 +50,368 @@ function Snow() {
   );
 }
 
-const CONFETTI = ["#ffffff", "#c7d2fe", "#a5b4fc", "#fda4af", "#2f9e57", "#e11d48"];
+/* --------------- confetti (Nouvel An, fête nationale) --------------- */
 
-function Confetti() {
-  const rnd = seeded(2027);
-  const pieces = Array.from({ length: 24 }, (_, i) => ({
-    left: rnd() * 100,
-    w: 4 + rnd() * 4,
-    h: 7 + rnd() * 6,
-    duration: 8 + rnd() * 8,
-    delay: -rnd() * 16,
-    drift: (rnd() - 0.5) * 80,
-    color: CONFETTI[i % CONFETTI.length],
-    rest: 20 + rnd() * 540,
-  }));
-  const sparkles = Array.from({ length: 9 }, () => ({
-    left: 45 + rnd() * 52,
-    top: 8 + rnd() * 80,
-    size: 8 + rnd() * 10,
-    delay: rnd() * 3,
-  }));
+type Shape = "rect" | "ribbon" | "dot";
+
+function Confetti({ colors, seed, count, shapes }: { colors: string[]; seed: number; count: number; shapes: Shape[] }) {
+  const rnd = seeded(seed);
+  const pieces = Array.from({ length: count }, (_, i) => {
+    const shape = shapes[i % shapes.length];
+    const size =
+      shape === "ribbon" ? { w: 3, h: 13 + rnd() * 8 } : shape === "dot" ? { w: 6, h: 6 } : { w: 6 + rnd() * 3, h: 9 + rnd() * 4 };
+    return {
+      shape,
+      ...size,
+      left: rnd() * 100,
+      duration: 9 + rnd() * 8,
+      flip: 1.4 + rnd() * 1.8,
+      delay: -rnd() * 18,
+      drift: (rnd() - 0.5) * 120,
+      rest: 20 + rnd() * 540,
+      color: colors[i % colors.length],
+    };
+  });
   return (
     <>
       {pieces.map((p, i) => (
+        // outer span falls and drifts, inner span flips in 3D like real paper
         <span
           key={i}
-          className="festive-fall festive-spin absolute -top-3 rounded-[1px]"
+          className="festive-anim festive-fall absolute -top-5"
           style={
             {
               left: `${p.left}%`,
+              animationDuration: `${p.duration}s`,
+              animationDelay: `${p.delay}s`,
+              "--drift": `${p.drift}px`,
+              "--rest": `${p.rest}px`,
+              perspective: "300px",
+            } as Vars
+          }
+        >
+          <span
+            className={`festive-anim festive-flip block ${p.shape === "dot" ? "rounded-full" : "rounded-[1px]"}`}
+            style={{
               width: p.w,
               height: p.h,
               background: p.color,
-              opacity: 0.85,
-              animationDuration: `${p.duration}s, ${p.duration / 3}s`,
-              animationDelay: `${p.delay}s, ${p.delay}s`,
-              "--drift": `${p.drift}px`,
-              "--rest": `${p.rest}px`,
-            } as React.CSSProperties
-          }
-        />
+              opacity: 0.9,
+              animationDuration: `${p.flip}s`,
+              animationDelay: `${p.delay}s`,
+            }}
+          />
+        </span>
       ))}
-      {sparkles.map((s, i) => (
+    </>
+  );
+}
+
+/* ---------------- fireworks bursts (Nouvel An) ---------------- */
+
+function Fireworks() {
+  const bursts = [
+    { left: 72, top: 14, size: 120, color: "#ffffff", delay: 0 },
+    { left: 86, top: 32, size: 90, color: "#c7d2fe", delay: 1.6 },
+    { left: 60, top: 30, size: 80, color: "#fbcfe8", delay: 3.1 },
+  ];
+  return (
+    <>
+      {bursts.map((b, i) => (
         <svg
-          key={`s${i}`}
-          className="festive-sparkle absolute"
-          width={s.size}
-          height={s.size}
-          viewBox="0 0 20 20"
-          style={{ left: `${s.left}%`, top: `${s.top}%`, animationDelay: `${s.delay}s` }}
+          key={i}
+          viewBox="-50 -50 100 100"
+          width={b.size}
+          height={b.size}
+          className="festive-anim festive-burst absolute hidden sm:block"
+          style={{ left: `${b.left}%`, top: `${b.top}%`, animationDelay: `${b.delay}s` }}
         >
-          <path d="M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z" fill="#ffffff" />
+          {Array.from({ length: 14 }, (_, k) => {
+            const a = (k / 14) * Math.PI * 2;
+            const x1 = Math.cos(a) * 14;
+            const y1 = Math.sin(a) * 14;
+            const x2 = Math.cos(a) * 40;
+            const y2 = Math.sin(a) * 40;
+            return (
+              <g key={k}>
+                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={b.color} strokeWidth="1.6" strokeLinecap="round" opacity="0.85" />
+                <circle cx={x2 * 1.12} cy={y2 * 1.12} r="1.8" fill={b.color} />
+              </g>
+            );
+          })}
         </svg>
       ))}
     </>
   );
 }
 
-export default function FestiveSky() {
-  const decor = useDecor();
-  if (!decor) return null;
+/* ---------------- twinkling stars (several themes) ---------------- */
+
+function Stars({ seed, count, color, area }: { seed: number; count: number; color: string; area: [number, number] }) {
+  const rnd = seeded(seed);
+  const stars = Array.from({ length: count }, () => ({
+    left: area[0] + rnd() * (area[1] - area[0]),
+    top: 4 + rnd() * 60,
+    size: 6 + rnd() * 9,
+    delay: rnd() * 4,
+    duration: 2.6 + rnd() * 2.4,
+  }));
   return (
-    <div aria-hidden="true" className="festive-sky pointer-events-none absolute inset-0 z-[5] overflow-hidden">
-      {decor === "noel" ? <Snow /> : <Confetti />}
+    <>
+      {stars.map((s, i) => (
+        <svg
+          key={i}
+          viewBox="0 0 20 20"
+          width={s.size}
+          height={s.size}
+          className="festive-anim festive-sparkle absolute"
+          style={{ left: `${s.left}%`, top: `${s.top}%`, animationDelay: `${s.delay}s`, animationDuration: `${s.duration}s` }}
+        >
+          <path d="M10 0 L11.8 8.2 L20 10 L11.8 11.8 L10 20 L8.2 11.8 L0 10 L8.2 8.2 Z" fill={color} />
+        </svg>
+      ))}
+    </>
+  );
+}
+
+/* --------------- Saint-Valentin: hearts rising softly --------------- */
+
+function Hearts() {
+  const rnd = seeded(214);
+  const colors = ["#fda4af", "#ffffff", "#e11d48", "#fbcfe8"];
+  const hearts = Array.from({ length: 18 }, (_, i) => ({
+    left: rnd() * 100,
+    size: 10 + rnd() * 16,
+    duration: 11 + rnd() * 9,
+    delay: -rnd() * 20,
+    sway: 1.8 + rnd() * 1.5,
+    opacity: 0.45 + rnd() * 0.4,
+    rest: 40 + rnd() * 500,
+    color: colors[i % colors.length],
+  }));
+  return (
+    <>
+      {hearts.map((h, i) => (
+        <span
+          key={i}
+          className="festive-anim festive-rise absolute -bottom-8"
+          style={
+            {
+              left: `${h.left}%`,
+              animationDuration: `${h.duration}s`,
+              animationDelay: `${h.delay}s`,
+              "--rest": `${h.rest}px`,
+            } as Vars
+          }
+        >
+          <svg
+            viewBox="0 0 24 22"
+            width={h.size}
+            height={h.size}
+            className="festive-anim festive-sway block"
+            style={{ opacity: h.opacity, animationDuration: `${h.sway}s` }}
+          >
+            <path d="M12 21C5 15.5 1 11.8 1 7.2 1 3.8 3.6 1.3 6.8 1.3c2.1 0 4 1.2 5.2 3 1.2-1.8 3.1-3 5.2-3 3.2 0 5.8 2.5 5.8 5.9 0 4.6-4 8.3-11 13.8z" fill={h.color} />
+          </svg>
+        </span>
+      ))}
+    </>
+  );
+}
+
+/* ------------- Ramadan: crescent moon, stars, shooting star ------------- */
+
+function Moon() {
+  return (
+    <div className="absolute right-[6%] top-[9%] hidden sm:block">
+      <div className="festive-anim festive-halo absolute -inset-10 rounded-full bg-[#fdf6e3]/15 blur-2xl" />
+      <svg viewBox="0 0 100 100" width="110" height="110" className="relative">
+        <defs>
+          <mask id="nuriba-crescent">
+            <rect width="100" height="100" fill="white" />
+            <circle cx="64" cy="40" r="38" fill="black" />
+          </mask>
+        </defs>
+        <circle cx="46" cy="52" r="40" fill="#fdf6e3" mask="url(#nuriba-crescent)" />
+      </svg>
     </div>
   );
 }
+
+function ShootingStar() {
+  return <span className="festive-anim festive-shoot absolute left-[55%] top-[12%] block h-px w-24 bg-gradient-to-r from-transparent via-white to-white" />;
+}
+
+/* --------------- Tabaski: hanging lanterns and light motes --------------- */
+
+function HangingLantern({ left, length, size, delay }: { left: string; length: number; size: number; delay: number }) {
+  return (
+    <div className="festive-anim festive-swing-slow absolute top-0" style={{ left, animationDelay: `${delay}s` }}>
+      <div className="mx-auto w-px bg-[#e9dcc0]/70" style={{ height: length }} />
+      <div className="relative">
+        <div className="festive-anim festive-halo absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#fff4dc]/30 blur-xl" style={{ width: size * 2.2, height: size * 2.2 }} />
+        <svg viewBox="0 0 40 70" width={size} height={size * 1.75} className="relative">
+          <path d="M14 2 L26 2 L30 10 L10 10 Z" fill="#1f4d3a" />
+          <path d="M10 10 L30 10 C36 22 36 42 30 54 L10 54 C4 42 4 22 10 10 Z" fill="#fff4dc" opacity="0.92" />
+          <path d="M20 10 L20 54 M13 10 C9 24 9 40 13 54 M27 10 C31 24 31 40 27 54" stroke="#1f4d3a" strokeWidth="1.4" fill="none" opacity="0.55" />
+          <path d="M10 54 L30 54 L26 60 L14 60 Z" fill="#1f4d3a" />
+          <path d="M20 60 L20 70" stroke="#c1121f" strokeWidth="2" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+function Motes() {
+  const rnd = seeded(1447);
+  const motes = Array.from({ length: 14 }, () => ({
+    left: 40 + rnd() * 58,
+    size: 3 + rnd() * 4,
+    duration: 12 + rnd() * 10,
+    delay: -rnd() * 20,
+    rest: 40 + rnd() * 480,
+  }));
+  return (
+    <>
+      {motes.map((m, i) => (
+        <span
+          key={i}
+          className="festive-anim festive-rise absolute -bottom-3 rounded-full bg-[#fff4dc] shadow-[0_0_10px_3px_rgba(255,244,220,0.6)]"
+          style={
+            {
+              left: `${m.left}%`,
+              width: m.size,
+              height: m.size,
+              opacity: 0.7,
+              animationDuration: `${m.duration}s`,
+              animationDelay: `${m.delay}s`,
+              "--rest": `${m.rest}px`,
+            } as Vars
+          }
+        />
+      ))}
+    </>
+  );
+}
+
+/* ---------------- Black Friday: light sweep and glints ---------------- */
+
+function Sweep() {
+  return (
+    <div className="festive-anim festive-sweep absolute -inset-y-10 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+  );
+}
+
+/* ------------------------------ scenes ------------------------------ */
+
+const SCENES: Record<Decor, () => ReactNode> = {
+  noel: () => <Snow />,
+  "nouvel-an": () => (
+    <>
+      <Fireworks />
+      <Confetti seed={2027} count={30} colors={["#ffffff", "#c7d2fe", "#a5b4fc", "#fbcfe8", "#e11d48", "#2f9e57"]} shapes={["rect", "ribbon", "rect", "dot"]} />
+      <Stars seed={31} count={6} color="#ffffff" area={[50, 96]} />
+    </>
+  ),
+  independance: () => (
+    <>
+      <Confetti seed={1960} count={26} colors={["#ef2b2d", "#009e49", "#ffffff", "#ef2b2d", "#009e49"]} shapes={["ribbon", "ribbon", "rect"]} />
+      <Stars seed={811} count={5} color="#f2c94c" area={[50, 96]} />
+    </>
+  ),
+  "saint-valentin": () => <Hearts />,
+  ramadan: () => (
+    <>
+      <Moon />
+      <Stars seed={9} count={14} color="#fdf6e3" area={[40, 98]} />
+      <ShootingStar />
+    </>
+  ),
+  tabaski: () => (
+    <>
+      <HangingLantern left="70%" length={60} size={34} delay={0} />
+      <HangingLantern left="80%" length={110} size={42} delay={0.8} />
+      <HangingLantern left="90%" length={40} size={28} delay={1.6} />
+      <Motes />
+      <Stars seed={10} count={8} color="#fdf6e3" area={[40, 98]} />
+    </>
+  ),
+  "black-friday": () => (
+    <>
+      <Sweep />
+      <Stars seed={1124} count={7} color="#ffffff" area={[45, 98]} />
+    </>
+  ),
+};
+
+export default function FestiveSky() {
+  const decor = useDecor();
+  if (!decor) return null;
+  const Scene = SCENES[decor];
+  return (
+    <div aria-hidden="true" className="festive-sky pointer-events-none absolute inset-0 z-[5] overflow-hidden">
+      <Scene />
+    </div>
+  );
+}
+
+/* ------------------------------ greeting ------------------------------ */
+
+function greetingFor(decor: Decor) {
+  switch (decor) {
+    case "noel":
+      return "Joyeuses fêtes de fin d'année";
+    case "nouvel-an":
+      return `Bonne année ${wishYear()}`;
+    case "saint-valentin":
+      return "Bonne Saint-Valentin";
+    case "independance":
+      return "Bonne fête nationale, Burkina !";
+    case "ramadan":
+      return "Ramadan Moubarak";
+    case "tabaski":
+      return "Bonne fête de Tabaski";
+    case "black-friday":
+      return "C'est le Black Friday";
+  }
+}
+
+const ICON_COLOR: Record<Decor, string> = {
+  noel: "#2f9e57",
+  "nouvel-an": "#c7d2fe",
+  "saint-valentin": "#fda4af",
+  independance: "#f2c94c",
+  ramadan: "#fdf6e3",
+  tabaski: "#fdf6e3",
+  "black-friday": "#e63946",
+};
 
 /** Small greeting shown above the hero logo while a festive theme is on. */
 export function FestiveGreeting() {
   const decor = useDecor();
   if (!decor) return null;
-  const noel = decor === "noel";
   return (
     <p
       className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-white backdrop-blur-sm"
       suppressHydrationWarning
     >
-      {noel ? (
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 3c-3 4-7 5-8 10 4-1 6 0 8 3 2-3 4-4 8-3-1-5-5-6-8-10z" fill="#2f9e57" />
-          <circle cx="10" cy="14" r="2.2" fill="#e11d48" />
-          <circle cx="14" cy="15" r="2.2" fill="#e11d48" />
-        </svg>
-      ) : (
-        <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z" fill="#c7d2fe" />
-        </svg>
-      )}
-      {noel ? "Joyeuses fêtes de fin d'année" : `Bonne année ${wishYear()}`}
+      <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true">
+        {decor === "saint-valentin" ? (
+          <path d="M10 18C4 13.5 1 10.4 1 6.6 1 3.8 3.1 1.8 5.7 1.8c1.7 0 3.3 1 4.3 2.5 1-1.5 2.6-2.5 4.3-2.5 2.6 0 4.7 2 4.7 4.8 0 3.8-3 6.9-9 11.4z" fill={ICON_COLOR[decor]} />
+        ) : decor === "ramadan" || decor === "tabaski" ? (
+          <path d="M12 2 A8 8 0 1 0 18 14 A6.4 6.4 0 1 1 12 2 Z" fill={ICON_COLOR[decor]} />
+        ) : (
+          <path d="M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z" fill={ICON_COLOR[decor]} />
+        )}
+      </svg>
+      {greetingFor(decor)}
     </p>
   );
 }
 
-/** Light snow / sparkle texture laid over a promo banner (parent must be relative). */
+/** Light texture laid over a promo banner (parent must be relative + isolate). */
 export function FestiveBannerTexture() {
   const decor = useDecor();
   if (!decor) return null;
-  return <span aria-hidden="true" className={`festive-banner-${decor} pointer-events-none absolute inset-0 -z-10`} />;
+  return <span aria-hidden="true" className={`festive-banner festive-banner-${decor} pointer-events-none absolute inset-0 -z-10`} />;
 }

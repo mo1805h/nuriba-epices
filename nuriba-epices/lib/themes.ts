@@ -1,9 +1,18 @@
+export type Decor =
+  | "noel"
+  | "nouvel-an"
+  | "black-friday"
+  | "independance"
+  | "ramadan"
+  | "tabaski"
+  | "saint-valentin";
+
 export interface Theme {
   id: string;
   name: string;
   emoji: string;
   /** Festive decorations shown on the site with this theme (garland, snow, confetti). */
-  decor?: "noel" | "nouvel-an";
+  decor?: Decor;
   colors: {
     deepGreen: string; // main color (header, buttons)
     midGreen: string; // hover / secondary
@@ -57,6 +66,7 @@ export const THEMES: Theme[] = [
     id: "black-friday",
     name: "Black Friday",
     emoji: "🖤",
+    decor: "black-friday",
     colors: {
       deepGreen: "#111111",
       midGreen: "#2b2b2b",
@@ -90,6 +100,7 @@ export const THEMES: Theme[] = [
     id: "independance",
     name: "Fête nationale (Burkina)",
     emoji: "🇧🇫",
+    decor: "independance",
     colors: {
       deepGreen: "#009e49",
       midGreen: "#ef2b2d",
@@ -104,8 +115,9 @@ export const THEMES: Theme[] = [
   },
   {
     id: "ramadan",
-    name: "Ramadan / Tabaski",
+    name: "Ramadan",
     emoji: "🌙",
+    decor: "ramadan",
     colors: {
       deepGreen: "#0f3b47",
       midGreen: "#1b6b7a",
@@ -119,9 +131,27 @@ export const THEMES: Theme[] = [
     },
   },
   {
+    id: "tabaski",
+    name: "Tabaski (Aïd el-Kébir)",
+    emoji: "🐑",
+    decor: "tabaski",
+    colors: {
+      deepGreen: "#1f4d3a",
+      midGreen: "#2f7d5b",
+      lightGreen: "#8fcfa9",
+      gold: "#e9dcc0",
+      spice: "#9b3a1a",
+      cream: "#fbf8f1",
+      border: "#e6e0cf",
+      page: "#fbf9f3",
+      ink: "#0f2a1f",
+    },
+  },
+  {
     id: "saint-valentin",
     name: "Saint-Valentin",
     emoji: "❤️",
+    decor: "saint-valentin",
     colors: {
       deepGreen: "#9d174d",
       midGreen: "#db2777",
