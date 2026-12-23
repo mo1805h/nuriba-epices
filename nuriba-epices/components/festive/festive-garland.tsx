@@ -4,8 +4,8 @@ import type { Decor } from "@/lib/themes";
 import { useDecor } from "./use-decor";
 
 // Garland hanging under the header, on every page. Each theme has its own:
-// Noël lights + holly, Nouvel An stars, Saint-Valentin hearts, fête nationale
-// bunting, Ramadan crescents & stars, Tabaski lanterns, Black Friday tags.
+// Noël lights + holly, Nouvel An crystal drops, Saint-Valentin hearts, fête nationale
+// bunting, Ramadan crescents & eight-point stars, Tabaski lanterns, Black Friday tags.
 // Purely decorative: no clicks, hidden from screen readers.
 
 const W = 112; // width of one loop of the garland
@@ -46,18 +46,50 @@ function Bulb({ x, y, fill, n }: { x: number; y: number; fill: string; n: number
   );
 }
 
-function starPath(x: number, cy: number, r: number) {
-  const k = r * 0.28;
-  return `M${x} ${cy - r} L${x + k} ${cy - k} L${x + r} ${cy} L${x + k} ${cy + k} L${x} ${cy + r} L${x - k} ${cy + k} L${x - r} ${cy} L${x - k} ${cy - k} Z`;
+/** Five-point star (the Burkina flag star). */
+function fivePoint(x: number, cy: number, r: number) {
+  const pts: string[] = [];
+  for (let k = 0; k < 10; k++) {
+    const a = -Math.PI / 2 + (k * Math.PI) / 5;
+    const rr = k % 2 === 0 ? r : r * 0.42;
+    pts.push(`${(x + Math.cos(a) * rr).toFixed(2)} ${(cy + Math.sin(a) * rr).toFixed(2)}`);
+  }
+  return `M${pts.join(" L")} Z`;
 }
 
-function Sparkle({ x, y, fill, n }: { x: number; y: number; fill: string; n: number }) {
-  const cy = y + 10;
+/** Eight-point star, as in Islamic geometric decoration. */
+function eightPoint(x: number, cy: number, r: number) {
+  const pts: string[] = [];
+  for (let k = 0; k < 16; k++) {
+    const a = (k * Math.PI) / 8;
+    const rr = k % 2 === 0 ? r : r * 0.62;
+    pts.push(`${(x + Math.cos(a) * rr).toFixed(2)} ${(cy + Math.sin(a) * rr).toFixed(2)}`);
+  }
+  return `M${pts.join(" L")} Z`;
+}
+
+/** Faceted crystal drop, like a chandelier pendant (Nouvel An). */
+function Crystal({ x, y, fill, n }: { x: number; y: number; fill: string; n: number }) {
+  const top = y + 4;
   return (
-    <g className="festive-anim festive-twinkle" style={delay(n)}>
-      <line x1={x} y1={y} x2={x} y2={cy - 6} stroke={fill} strokeWidth="0.6" opacity="0.7" />
-      <circle cx={x} cy={cy} r="8" fill={fill} className="festive-anim festive-glow" opacity="0.2" style={delay(n)} />
-      <path d={starPath(x, cy, 6.5)} fill={fill} />
+    <g className="festive-anim festive-swing" style={delay(n)}>
+      <line x1={x} y1={y} x2={x} y2={top} stroke="#e0e7ff" strokeWidth="0.6" />
+      <circle cx={x} cy={top + 8} r="8" fill={fill} className="festive-anim festive-glow" opacity="0.2" style={delay(n)} />
+      <path d={`M${x} ${top} L${x + 3.6} ${top + 7} L${x} ${top + 15} L${x - 3.6} ${top + 7} Z`} fill={fill} />
+      <path d={`M${x} ${top} L${x + 3.6} ${top + 7} L${x} ${top + 8.5} Z`} fill="#ffffff" opacity="0.55" />
+      <path d={`M${x - 3.6} ${top + 7} L${x} ${top + 8.5} L${x} ${top + 15} Z`} fill="#1e1b4b" opacity="0.18" />
+    </g>
+  );
+}
+
+/** Small hanging eight-point star (Ramadan). */
+function HangingStar({ x, y, n }: { x: number; y: number; n: number }) {
+  const cy = y + 11;
+  return (
+    <g className="festive-anim festive-swing" style={delay(n)}>
+      <line x1={x} y1={y} x2={x} y2={cy - 5} stroke="#e9dcc0" strokeWidth="0.6" />
+      <circle cx={x} cy={cy} r="7" fill="#fdf6e3" className="festive-anim festive-glow" opacity="0.2" style={delay(n)} />
+      <path d={eightPoint(x, cy, 5.2)} fill="#fdf6e3" />
     </g>
   );
 }
@@ -79,7 +111,7 @@ function Pennant({ x, y, fill, star, n }: { x: number; y: number; fill: string; 
   return (
     <g className="festive-anim festive-flutter" style={delay(n)}>
       <path d={`M${x - 8} ${y - 1} L${x + 8} ${y + 1} L${x} ${y + 17} Z`} fill={fill} />
-      {star && <path d={starPath(x, y + 6, 2.6)} fill="#f2c94c" />}
+      {star && <path d={fivePoint(x, y + 5.5, 2.8)} fill="#f2c94c" />}
     </g>
   );
 }
@@ -118,9 +150,8 @@ function Tag({ x, y, red, n }: { x: number; y: number; red: boolean; n: number }
       <line x1={x} y1={y} x2={x} y2={y + 4} stroke="#9ca3af" strokeWidth="0.6" />
       <path d={`M${x} ${y + 4} L${x + 6} ${y + 9} L${x + 6} ${y + 22} L${x - 6} ${y + 22} L${x - 6} ${y + 9} Z`} fill={fill} />
       <circle cx={x} cy={y + 9} r="1.3" fill="#111111" />
-      <text x={x} y={y + 19} textAnchor="middle" fontSize="7" fontWeight="700" fill={red ? "#ffffff" : "#111111"}>
-        %
-      </text>
+      <line x1={x - 3} y1={y + 15} x2={x + 3} y2={y + 15} stroke={red ? "#ffffff" : "#111111"} strokeWidth="0.8" opacity="0.5" />
+      <line x1={x - 3} y1={y + 18} x2={x + 1.5} y2={y + 18} stroke={red ? "#ffffff" : "#111111"} strokeWidth="0.8" opacity="0.5" />
     </g>
   );
 }
@@ -147,7 +178,7 @@ function Segment({ decor, s }: { decor: Decor; s: number }) {
       break;
     case "nouvel-an":
       items = THREE.map((p, i) => (
-        <Sparkle key={i} {...p} n={s * 3 + i} fill={["#ffffff", "#c7d2fe", "#fbcfe8"][(s * 3 + i) % 3]} />
+        <Crystal key={i} {...p} n={s * 3 + i} fill={["#ffffff", "#c7d2fe", "#e0e7ff"][(s * 3 + i) % 3]} />
       ));
       break;
     case "saint-valentin":
@@ -166,7 +197,7 @@ function Segment({ decor, s }: { decor: Decor; s: number }) {
         (s * 3 + i) % 2 === 0 ? (
           <Crescent key={i} {...p} n={s * 3 + i} />
         ) : (
-          <Sparkle key={i} {...p} n={s * 3 + i} fill="#fdf6e3" />
+          <HangingStar key={i} {...p} n={s * 3 + i} />
         )
       );
       break;

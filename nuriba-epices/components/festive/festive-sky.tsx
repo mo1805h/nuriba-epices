@@ -111,9 +111,9 @@ function Confetti({ colors, seed, count, shapes }: { colors: string[]; seed: num
 
 function Fireworks() {
   const bursts = [
-    { left: 72, top: 14, size: 120, color: "#ffffff", delay: 0 },
-    { left: 86, top: 32, size: 90, color: "#c7d2fe", delay: 1.6 },
-    { left: 60, top: 30, size: 80, color: "#fbcfe8", delay: 3.1 },
+    { left: 70, top: 10, size: 130, color: "#ffffff", delay: 0 },
+    { left: 85, top: 30, size: 100, color: "#e0e7ff", delay: 2.2 },
+    { left: 58, top: 26, size: 90, color: "#fecdd3", delay: 4.1 },
   ];
   return (
     <>
@@ -126,17 +126,19 @@ function Fireworks() {
           className="festive-anim festive-burst absolute hidden sm:block"
           style={{ left: `${b.left}%`, top: `${b.top}%`, animationDelay: `${b.delay}s` }}
         >
-          {Array.from({ length: 14 }, (_, k) => {
-            const a = (k / 14) * Math.PI * 2;
-            const x1 = Math.cos(a) * 14;
-            const y1 = Math.sin(a) * 14;
-            const x2 = Math.cos(a) * 40;
-            const y2 = Math.sin(a) * 40;
+          {Array.from({ length: 22 }, (_, k) => {
+            const a = (k / 22) * Math.PI * 2 + (k % 2) * 0.12;
+            const r = k % 2 === 0 ? 38 : 27;
+            // sparks hang a little lower on one side, as if falling
             return (
-              <g key={k}>
-                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={b.color} strokeWidth="1.6" strokeLinecap="round" opacity="0.85" />
-                <circle cx={x2 * 1.12} cy={y2 * 1.12} r="1.8" fill={b.color} />
-              </g>
+              <circle
+                key={k}
+                cx={Math.cos(a) * r}
+                cy={Math.sin(a) * r + (Math.sin(a) > 0 ? 4 : 0)}
+                r={k % 2 === 0 ? 1.6 : 1.1}
+                fill={b.color}
+                opacity={k % 3 === 0 ? 0.6 : 0.95}
+              />
             );
           })}
         </svg>
@@ -145,31 +147,70 @@ function Fireworks() {
   );
 }
 
-/* ---------------- twinkling stars (several themes) ---------------- */
+/* ------ twinkling lights in the sky: soft points, or flag stars ------ */
 
-function Stars({ seed, count, color, area }: { seed: number; count: number; color: string; area: [number, number] }) {
+function fivePointPath(r: number) {
+  const pts: string[] = [];
+  for (let k = 0; k < 10; k++) {
+    const a = -Math.PI / 2 + (k * Math.PI) / 5;
+    const rr = k % 2 === 0 ? r : r * 0.42;
+    pts.push(`${(10 + Math.cos(a) * rr).toFixed(2)} ${(10 + Math.sin(a) * rr).toFixed(2)}`);
+  }
+  return `M${pts.join(" L")} Z`;
+}
+
+function Stars({
+  seed,
+  count,
+  color,
+  area,
+  flag = false,
+}: {
+  seed: number;
+  count: number;
+  color: string;
+  area: [number, number];
+  flag?: boolean;
+}) {
   const rnd = seeded(seed);
   const stars = Array.from({ length: count }, () => ({
     left: area[0] + rnd() * (area[1] - area[0]),
     top: 4 + rnd() * 60,
-    size: 6 + rnd() * 9,
-    delay: rnd() * 4,
-    duration: 2.6 + rnd() * 2.4,
+    size: flag ? 9 + rnd() * 6 : 3 + rnd() * 3,
+    delay: rnd() * 5,
+    duration: 3.5 + rnd() * 3,
   }));
   return (
     <>
-      {stars.map((s, i) => (
-        <svg
-          key={i}
-          viewBox="0 0 20 20"
-          width={s.size}
-          height={s.size}
-          className="festive-anim festive-sparkle absolute"
-          style={{ left: `${s.left}%`, top: `${s.top}%`, animationDelay: `${s.delay}s`, animationDuration: `${s.duration}s` }}
-        >
-          <path d="M10 0 L11.8 8.2 L20 10 L11.8 11.8 L10 20 L8.2 11.8 L0 10 L8.2 8.2 Z" fill={color} />
-        </svg>
-      ))}
+      {stars.map((s, i) =>
+        flag ? (
+          <svg
+            key={i}
+            viewBox="0 0 20 20"
+            width={s.size}
+            height={s.size}
+            className="festive-anim festive-glimmer absolute"
+            style={{ left: `${s.left}%`, top: `${s.top}%`, animationDelay: `${s.delay}s`, animationDuration: `${s.duration}s` }}
+          >
+            <path d={fivePointPath(9)} fill={color} />
+          </svg>
+        ) : (
+          <span
+            key={i}
+            className="festive-anim festive-glimmer absolute rounded-full"
+            style={{
+              left: `${s.left}%`,
+              top: `${s.top}%`,
+              width: s.size,
+              height: s.size,
+              background: color,
+              boxShadow: `0 0 ${s.size * 2}px ${s.size / 2}px ${color}66`,
+              animationDelay: `${s.delay}s`,
+              animationDuration: `${s.duration}s`,
+            }}
+          />
+        )
+      )}
     </>
   );
 }
@@ -179,13 +220,13 @@ function Stars({ seed, count, color, area }: { seed: number; count: number; colo
 function Hearts() {
   const rnd = seeded(214);
   const colors = ["#fda4af", "#ffffff", "#e11d48", "#fbcfe8"];
-  const hearts = Array.from({ length: 18 }, (_, i) => ({
+  const hearts = Array.from({ length: 12 }, (_, i) => ({
     left: rnd() * 100,
     size: 10 + rnd() * 16,
     duration: 11 + rnd() * 9,
     delay: -rnd() * 20,
     sway: 1.8 + rnd() * 1.5,
-    opacity: 0.45 + rnd() * 0.4,
+    opacity: 0.35 + rnd() * 0.35,
     rest: 40 + rnd() * 500,
     color: colors[i % colors.length],
   }));
@@ -225,14 +266,19 @@ function Moon() {
   return (
     <div className="absolute right-[6%] top-[9%] hidden sm:block">
       <div className="festive-anim festive-halo absolute -inset-10 rounded-full bg-[#fdf6e3]/15 blur-2xl" />
-      <svg viewBox="0 0 100 100" width="110" height="110" className="relative">
+      <svg viewBox="0 0 100 100" width="96" height="96" className="relative">
         <defs>
+          <radialGradient id="nuriba-moonlight" cx="35%" cy="60%" r="70%">
+            <stop offset="0%" stopColor="#fffaf0" />
+            <stop offset="70%" stopColor="#f6ecd2" />
+            <stop offset="100%" stopColor="#e9dcc0" />
+          </radialGradient>
           <mask id="nuriba-crescent">
             <rect width="100" height="100" fill="white" />
             <circle cx="64" cy="40" r="38" fill="black" />
           </mask>
         </defs>
-        <circle cx="46" cy="52" r="40" fill="#fdf6e3" mask="url(#nuriba-crescent)" />
+        <circle cx="46" cy="52" r="40" fill="url(#nuriba-moonlight)" mask="url(#nuriba-crescent)" opacity="0.95" />
       </svg>
     </div>
   );
@@ -309,14 +355,14 @@ const SCENES: Record<Decor, () => ReactNode> = {
   "nouvel-an": () => (
     <>
       <Fireworks />
-      <Confetti seed={2027} count={38} colors={["#ffffff", "#c7d2fe", "#a5b4fc", "#fbcfe8", "#e11d48", "#2f9e57"]} shapes={["rect", "ribbon", "rect", "dot"]} />
-      <Stars seed={31} count={6} color="#ffffff" area={[50, 96]} />
+      <Confetti seed={2027} count={26} colors={["#ffffff", "#e0e7ff", "#c7d2fe", "#fecdd3", "#ffffff", "#e11d48"]} shapes={["rect", "ribbon", "rect", "dot"]} />
+      
     </>
   ),
   independance: () => (
     <>
-      <Confetti seed={1960} count={34} colors={["#ef2b2d", "#009e49", "#ffffff", "#ef2b2d", "#009e49"]} shapes={["ribbon", "ribbon", "rect"]} />
-      <Stars seed={811} count={5} color="#f2c94c" area={[50, 96]} />
+      <Confetti seed={1960} count={24} colors={["#ef2b2d", "#009e49", "#ffffff", "#ef2b2d", "#009e49"]} shapes={["ribbon", "ribbon", "rect"]} />
+      <Stars seed={811} count={4} color="#f2c94c" area={[52, 96]} flag />
     </>
   ),
   "saint-valentin": () => <Hearts />,
@@ -339,7 +385,7 @@ const SCENES: Record<Decor, () => ReactNode> = {
   "black-friday": () => (
     <>
       <Sweep />
-      <Stars seed={1124} count={7} color="#ffffff" area={[45, 98]} />
+      
     </>
   ),
 };
@@ -366,44 +412,24 @@ function greetingFor(decor: Decor) {
     case "saint-valentin":
       return "Bonne Saint-Valentin";
     case "independance":
-      return "Bonne fête nationale, Burkina !";
+      return "Bonne fête nationale";
     case "ramadan":
       return "Ramadan Moubarak";
     case "tabaski":
       return "Bonne fête de Tabaski";
     case "black-friday":
-      return "C'est le Black Friday";
+      return "Black Friday";
   }
 }
 
-const ICON_COLOR: Record<Decor, string> = {
-  noel: "#2f9e57",
-  "nouvel-an": "#c7d2fe",
-  "saint-valentin": "#fda4af",
-  independance: "#f2c94c",
-  ramadan: "#fdf6e3",
-  tabaski: "#fdf6e3",
-  "black-friday": "#e63946",
-};
-
-/** Small greeting shown above the hero logo while a festive theme is on. */
+/** Small greeting above the hero logo while a festive theme is on:
+ *  a thin line and the words in the serif italic, like a magazine kicker. */
 export function FestiveGreeting() {
   const decor = useDecor();
   if (!decor) return null;
   return (
-    <p
-      className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-white backdrop-blur-sm"
-      suppressHydrationWarning
-    >
-      <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true">
-        {decor === "saint-valentin" ? (
-          <path d="M10 18C4 13.5 1 10.4 1 6.6 1 3.8 3.1 1.8 5.7 1.8c1.7 0 3.3 1 4.3 2.5 1-1.5 2.6-2.5 4.3-2.5 2.6 0 4.7 2 4.7 4.8 0 3.8-3 6.9-9 11.4z" fill={ICON_COLOR[decor]} />
-        ) : decor === "ramadan" || decor === "tabaski" ? (
-          <path d="M12 2 A8 8 0 1 0 18 14 A6.4 6.4 0 1 1 12 2 Z" fill={ICON_COLOR[decor]} />
-        ) : (
-          <path d="M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z" fill={ICON_COLOR[decor]} />
-        )}
-      </svg>
+    <p className="mb-5 flex items-center gap-3 font-display text-base italic text-white/90 md:text-lg" suppressHydrationWarning>
+      <span aria-hidden="true" className="h-px w-10 bg-white/50" />
       {greetingFor(decor)}
     </p>
   );
