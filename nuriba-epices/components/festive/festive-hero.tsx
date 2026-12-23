@@ -82,9 +82,11 @@ function Ornament({
   const h = cy + r + 12;
   const rnd = seeded(r * 31 + string);
   // pattern marks shrink toward the edge of the ball, as on a real sphere
-  const scatter = Array.from({ length: pattern === "dots" ? 26 : 14 }, () => {
-    const ang = rnd() * Math.PI * 2;
-    const dist = Math.sqrt(rnd()) * r * 0.92;
+  // spread evenly with the golden angle, plus a little jitter, so marks never clump
+  const n = pattern === "dots" ? 26 : 14;
+  const scatter = Array.from({ length: n }, (_, i) => {
+    const ang = i * 2.39996 + rnd() * 0.4;
+    const dist = Math.sqrt((i + 0.5) / n) * r * 0.92;
     const x = cx + Math.cos(ang) * dist;
     const y = cy + Math.sin(ang) * dist;
     const scale = Math.sqrt(Math.max(0.05, 1 - (dist / r) ** 2));
@@ -517,7 +519,7 @@ function NouvelAnHero() {
           <p className="font-elegant text-2xl font-medium uppercase tracking-[0.5em] text-white/90 md:text-3xl">Bonne</p>
           <h1 className="font-script mt-3 text-[5rem] leading-[0.9] text-[#f6efe2] md:text-[7.5rem]">Année</h1>
           <p
-            className="font-elegant mt-1 text-[4.5rem] font-semibold leading-none tracking-[0.06em] md:text-[6.5rem]"
+            className="font-elegant -mt-1 text-[4.5rem] font-semibold leading-none tracking-[0.06em] [font-variant-numeric:lining-nums] md:text-[6.5rem]"
             suppressHydrationWarning
             aria-label={year}
           >
