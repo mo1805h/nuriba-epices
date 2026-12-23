@@ -240,12 +240,13 @@ function Bokeh({ seed, colors, count }: { seed: number; colors: string[]; count:
   const lights = Array.from({ length: count }, (_, i) => {
     const big = i % 4 === 0;
     return {
-      left: rnd() * 100,
+      // most lights sit behind the ornaments, few behind the text
+      left: rnd() < 0.75 ? 45 + rnd() * 57 : rnd() * 45,
       top: rnd() * 100,
       size: big ? 140 + rnd() * 120 : 24 + rnd() * 70,
       color: colors[i % colors.length],
       alpha: big ? 0.18 + rnd() * 0.12 : 0.35 + rnd() * 0.35,
-      ring: !big && rnd() > 0.6,
+      ring: !big && rnd() > 0.85,
       drift: 14 + rnd() * 16,
       delay: rnd() * 20,
       depth: big ? 6 : 14,
@@ -263,7 +264,7 @@ function Bokeh({ seed, colors, count }: { seed: number; colors: string[]; count:
               marginLeft: -l.size / 2,
               marginTop: -l.size / 2,
               background: l.ring
-                ? `radial-gradient(circle, rgb(${l.color} / ${l.alpha * 0.35}) 0 56%, rgb(${l.color} / ${l.alpha}) 66%, transparent 71%)`
+                ? `radial-gradient(circle, rgb(${l.color} / ${l.alpha * 0.5}) 0 58%, rgb(${l.color} / ${l.alpha * 0.8}) 66%, transparent 72%)`
                 : `radial-gradient(circle, rgb(${l.color} / ${l.alpha}) 0%, rgb(${l.color} / ${l.alpha * 0.45}) 45%, transparent 70%)`,
               animationDuration: `${l.drift}s`,
               animationDelay: `-${l.delay}s`,
@@ -279,22 +280,35 @@ function Bokeh({ seed, colors, count }: { seed: number; colors: string[]; count:
 
 function PineBranch({ seed, flip, style }: { seed: number; flip?: boolean; style: CSSProperties }) {
   const rnd = seeded(seed);
-  const needles: string[] = [];
-  // main stem curving down-right, needles on both sides
-  for (let t = 0; t <= 1; t += 0.018) {
-    const x = 10 + t * 420;
-    const y = 30 + Math.sin(t * 2.2) * 40 + t * 60;
-    for (const side of [-1, 1]) {
-      const len = 34 + rnd() * 22 - t * 10;
-      const a = (side * (55 + rnd() * 20) * Math.PI) / 180 + 0.35;
-      needles.push(`M${x.toFixed(1)} ${y.toFixed(1)} l${(Math.cos(a) * len).toFixed(1)} ${(Math.sin(a) * len).toFixed(1)}`);
+  const dark: string[] = [];
+  const light: string[] = [];
+  const stems: string[] = [];
+  // a main twig and a few side twigs, each covered in needles of uneven length
+  const twig = (x0: number, y0: number, x1: number, y1: number, bend: number, density: number) => {
+    const cx = (x0 + x1) / 2 + bend;
+    const cy = (y0 + y1) / 2 + Math.abs(bend) * 0.6;
+    stems.push(`M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1}`);
+    for (let t = 0; t <= 1; t += density) {
+      const x = (1 - t) * (1 - t) * x0 + 2 * t * (1 - t) * cx + t * t * x1;
+      const y = (1 - t) * (1 - t) * y0 + 2 * t * (1 - t) * cy + t * t * y1;
+      const dir = Math.atan2(y1 - y0, x1 - x0);
+      for (const side of [-1, 1]) {
+        const len = (26 + rnd() * 18) * (1 - t * 0.45);
+        const a = dir + side * (0.75 + rnd() * 0.5);
+        const seg = `M${x.toFixed(1)} ${y.toFixed(1)} q${(Math.cos(a) * len * 0.5 + (rnd() - 0.5) * 4).toFixed(1)} ${(Math.sin(a) * len * 0.5).toFixed(1)} ${(Math.cos(a) * len).toFixed(1)} ${(Math.sin(a) * len + 6).toFixed(1)}`;
+        (rnd() > 0.35 ? dark : light).push(seg);
+      }
     }
-  }
+  };
+  twig(0, 20, 440, 150, 60, 0.02);
+  twig(140, 62, 230, 190, -30, 0.05);
+  twig(290, 104, 400, 230, -20, 0.06);
+  twig(80, 40, 120, -20, 20, 0.08);
   return (
-    <svg viewBox="0 0 460 200" className="absolute" style={{ ...style, transform: flip ? "scaleX(-1)" : undefined }}>
-      <path d="M10 30 C120 70 250 110 430 120" stroke="#2b1d12" strokeWidth="5" fill="none" opacity="0.8" />
-      <path d={needles.join(" ")} stroke="#174d2e" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-      <path d={needles.filter((_, i) => i % 3 === 0).join(" ")} stroke="#2f7a4d" strokeWidth="1.6" strokeLinecap="round" fill="none" opacity="0.7" />
+    <svg viewBox="0 -30 470 280" className="absolute" style={{ ...style, transform: flip ? "scaleX(-1)" : undefined }}>
+      <path d={stems.join(" ")} stroke="#2a1c10" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      <path d={dark.join(" ")} stroke="#123f25" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+      <path d={light.join(" ")} stroke="#2e7048" strokeWidth="1.8" strokeLinecap="round" fill="none" />
     </svg>
   );
 }
@@ -434,8 +448,8 @@ function NoelHero() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <Bokeh seed={12} count={22} colors={["255 232 196", "255 232 196", "225 45 60", "255 214 170", "120 200 150"]} />
         <div className="festive-layer absolute inset-0" style={{ "--depth": 10 } as Vars}>
-          <PineBranch seed={3} style={{ right: "-4%", top: "-40px", width: "min(560px, 70vw)", filter: "blur(1.2px)", opacity: 0.95 }} />
-          <PineBranch seed={9} flip style={{ left: "38%", top: "-70px", width: "min(420px, 50vw)", filter: "blur(3px)", opacity: 0.6 }} />
+          <PineBranch seed={3} flip style={{ right: "-6%", top: "-60px", width: "min(600px, 80vw)", filter: "blur(1.6px)", opacity: 0.95 }} />
+          <PineBranch seed={9} style={{ left: "40%", top: "-90px", width: "min(380px, 45vw)", filter: "blur(4px)", opacity: 0.5 }} />
         </div>
         {/* ornaments: far, middle and near */}
         <Hanging id="n-far" left="57%" r={30} string={150} depth={8} blur={2.5} swing={7} delay={1} finish={FINISH.pine} pattern="dots" ink="#f3ead8" />
@@ -445,8 +459,8 @@ function NoelHero() {
         <Snowfall />
         {/* blurred ornament close to the camera */}
         <div className="festive-layer absolute -bottom-24 left-[44%] hidden md:block" style={{ "--depth": 40 } as Vars}>
-          <div style={{ width: 230, height: 230, filter: "blur(10px)", opacity: 0.55 }}>
-            <Ornament id="n-near" r={100} string={0} finish={FINISH.pearl} pattern="plain" ink="#fff" />
+          <div style={{ width: 230, height: 230, filter: "blur(12px)", opacity: 0.45 }}>
+            <Ornament id="n-near" r={100} string={0} finish={FINISH.red} pattern="plain" ink="#fff" />
           </div>
         </div>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_70%,rgba(3,10,6,0.65),transparent_60%)]" />
@@ -458,7 +472,7 @@ function NoelHero() {
             NURIBA · Édition des fêtes
           </p>
           <p className="font-elegant text-2xl font-medium uppercase tracking-[0.5em] text-white/90 md:text-3xl">Joyeux</p>
-          <h1 className="font-script -mt-2 text-[5.5rem] leading-none text-[#f6efe2] drop-shadow-[0_6px_30px_rgba(0,0,0,0.45)] md:text-[8.5rem]">
+          <h1 className="font-script mt-3 text-[5.5rem] leading-[0.9] text-[#f6efe2] drop-shadow-[0_6px_30px_rgba(0,0,0,0.45)] md:text-[8.5rem]">
             Noël
           </h1>
           <p className="mt-5 max-w-sm text-base leading-relaxed text-white/75">
@@ -488,7 +502,7 @@ function NouvelAnHero() {
         <Hanging id="y-frost" left="80%" r={42} string={330} depth={16} swing={5.4} delay={3} finish={FINISH.frost} pattern="dots" ink="#ffffff" />
         <Streamers seed={31} colors={["#f6efe2", "#fecdd3", "#e0e7ff"]} />
         <div className="festive-layer absolute -bottom-24 left-[46%] hidden md:block" style={{ "--depth": 40 } as Vars}>
-          <div style={{ width: 220, height: 220, filter: "blur(10px)", opacity: 0.5 }}>
+          <div style={{ width: 220, height: 220, filter: "blur(12px)", opacity: 0.45 }}>
             <Ornament id="y-near" r={96} string={0} finish={FINISH.wine} pattern="plain" ink="#fff" />
           </div>
         </div>
@@ -501,7 +515,7 @@ function NouvelAnHero() {
             NURIBA vous souhaite une
           </p>
           <p className="font-elegant text-2xl font-medium uppercase tracking-[0.5em] text-white/90 md:text-3xl">Bonne</p>
-          <h1 className="font-script -mt-3 text-[5rem] leading-none text-[#f6efe2] md:text-[7.5rem]">Année</h1>
+          <h1 className="font-script mt-3 text-[5rem] leading-[0.9] text-[#f6efe2] md:text-[7.5rem]">Année</h1>
           <p
             className="font-elegant mt-1 text-[4.5rem] font-semibold leading-none tracking-[0.06em] md:text-[6.5rem]"
             suppressHydrationWarning
