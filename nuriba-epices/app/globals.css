@@ -266,6 +266,14 @@ body {
 }
 .festive-drop { animation: festive-drop 20s linear infinite; will-change: transform; }
 
+@keyframes festive-flicker {
+  0%, 100% { opacity: 1; }
+  40% { opacity: 0.88; }
+  55% { opacity: 0.97; }
+  70% { opacity: 0.9; }
+}
+.festive-flicker { animation: festive-flicker 3.4s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   .festive-layer { transform: none; transition: none; }
   .festive-drop { display: none; }

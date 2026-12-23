@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import type { Decor } from "@/lib/themes";
 import { seeded, wishYear } from "./use-decor";
 
 // Full festive hero for the Noël and Nouvel An themes: a lit scene with depth
@@ -195,7 +196,47 @@ function Ornament({
   );
 }
 
-/* A hanging ornament placed in the scene. Sizes scale down on phones (--s). */
+/* Anything hanging from the top of the scene, swinging gently.
+   w and h are its desktop size; it scales down on phones (--s). */
+function HangingObject({
+  left,
+  w,
+  h,
+  depth,
+  blur = 0,
+  swing,
+  delay,
+  children,
+}: {
+  left: string;
+  w: number;
+  h: number;
+  depth: number;
+  blur?: number;
+  swing: number;
+  delay: number;
+  children: ReactNode;
+}) {
+  return (
+    <div className="festive-layer absolute top-0" style={{ left, "--depth": depth } as Vars}>
+      <div
+        className="festive-anim festive-hang"
+        style={{
+          width: `calc(var(--s) * ${w}px)`,
+          height: `calc(var(--s) * ${h}px)`,
+          marginLeft: `calc(var(--s) * ${-w / 2}px)`,
+          animationDuration: `${swing}s`,
+          animationDelay: `-${delay}s`,
+          filter: blur ? `blur(${blur}px)` : undefined,
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/* A hanging glass ball. */
 function Hanging({
   left,
   r,
@@ -214,24 +255,10 @@ function Hanging({
   swing: number;
   delay: number;
 } & Omit<Parameters<typeof Ornament>[0], "r" | "string">) {
-  const w = r * 2 + 24;
-  const h = string + r * 0.24 + r * 2 + 12;
   return (
-    <div className="festive-layer absolute top-0" style={{ left, "--depth": depth } as Vars}>
-      <div
-        className="festive-anim festive-hang"
-        style={{
-          width: `calc(var(--s) * ${w}px)`,
-          height: `calc(var(--s) * ${h}px)`,
-          marginLeft: `calc(var(--s) * ${-w / 2}px)`,
-          animationDuration: `${swing}s`,
-          animationDelay: `-${delay}s`,
-          filter: blur ? `blur(${blur}px)` : undefined,
-        }}
-      >
-        <Ornament r={r} string={string} {...rest} />
-      </div>
-    </div>
+    <HangingObject left={left} w={r * 2 + 24} h={string + r * 0.24 + r * 2 + 12} depth={depth} blur={blur} swing={swing} delay={delay}>
+      <Ornament r={r} string={string} {...rest} />
+    </HangingObject>
   );
 }
 
@@ -391,6 +418,275 @@ function Snowfall() {
   );
 }
 
+/* ------------------------- more hanging objects ------------------------- */
+
+/** Thin string from the top of the scene down to y. */
+function Thread({ x, y, color = "#f3ead8" }: { x: number; y: number; color?: string }) {
+  return <line x1={x} y1="0" x2={x} y2={y} stroke={color} strokeOpacity="0.55" strokeWidth="1" />;
+}
+
+const HEART = "M50 88C22 66 6 51 6 32 6 18 17 8 30 8c8.6 0 15.6 4.6 20 11.6C54.4 12.6 61.4 8 70 8c13 0 24 10 24 24 0 19-16 34-44 56z";
+
+/** Glass heart with shading and highlights (Saint-Valentin). */
+function GlassHeart({ id, size, string, finish }: { id: string; size: number; string: number; finish: Finish }) {
+  const s = size / 100;
+  return (
+    <svg viewBox={`0 0 ${size + 20} ${string + size + 10}`} width="100%" height="100%" className="block overflow-visible">
+      <defs>
+        <radialGradient id={`${id}-g`} cx="34%" cy="30%" r="80%">
+          <stop offset="0%" stopColor={finish.light} />
+          <stop offset="40%" stopColor={finish.base} />
+          <stop offset="100%" stopColor={finish.dark} />
+        </radialGradient>
+        <radialGradient id={`${id}-spec`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0.85" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <Thread x={size / 2 + 10} y={string + 8 * s} color="#fbe3ea" />
+      <g transform={`translate(10 ${string}) scale(${s})`}>
+        <path d={HEART} fill={`url(#${id}-g)`} />
+        <path d={HEART} fill="none" stroke="#ffffff" strokeOpacity="0.18" strokeWidth="1.5" />
+        <ellipse cx="30" cy="28" rx="12" ry="7" transform="rotate(-30 30 28)" fill={`url(#${id}-spec)`} />
+        <circle cx="25" cy="25" r="2.2" fill="#fff" opacity="0.9" />
+        <path d="M74 58 C70 66 63 72 56 77" stroke="#fff" strokeOpacity="0.25" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
+/** Faceted five-point star, lit from the top left (fête nationale). */
+function FacetedStar({ size, string, color }: { size: number; string: number; color: { light: string; mid: string; dark: string } }) {
+  const R = size / 2;
+  const cx = R + 10;
+  const cy = string + R + 4;
+  const pts = Array.from({ length: 10 }, (_, k) => {
+    const a = -Math.PI / 2 + (k * Math.PI) / 5;
+    const rr = k % 2 === 0 ? R : R * 0.42;
+    return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr];
+  });
+  // each point is two facets; facets facing the light are lighter
+  const facets = pts.map((p, k) => {
+    const q = pts[(k + 1) % 10];
+    const mx = (p[0] + q[0]) / 2 - cx;
+    const my = (p[1] + q[1]) / 2 - cy;
+    const lit = (-mx - my) / Math.hypot(mx, my);
+    const fill = lit > 0.35 ? color.light : lit > -0.35 ? color.mid : color.dark;
+    return <polygon key={k} points={`${cx},${cy} ${p[0].toFixed(2)},${p[1].toFixed(2)} ${q[0].toFixed(2)},${q[1].toFixed(2)}`} fill={fill} />;
+  });
+  return (
+    <svg viewBox={`0 0 ${size + 20} ${string + size + 10}`} width="100%" height="100%" className="block overflow-visible">
+      <Thread x={cx} y={cy - R} />
+      {facets}
+      <circle cx={cx - R * 0.25} cy={cy - R * 0.45} r={R * 0.05} fill="#fff" opacity="0.85" />
+    </svg>
+  );
+}
+
+/** Lantern with pierced metal and a warm light inside (Ramadan, Tabaski). */
+function Lantern({ id, size, string, metal }: { id: string; size: number; string: number; metal: string }) {
+  const w = size;
+  const h = size * 1.9;
+  const x0 = 10;
+  const y0 = string;
+  return (
+    <svg viewBox={`0 0 ${w + 20} ${string + h + 10}`} width="100%" height="100%" className="block overflow-visible">
+      <defs>
+        <radialGradient id={`${id}-glow`} cx="50%" cy="55%" r="60%">
+          <stop offset="0%" stopColor="#fff7e2" />
+          <stop offset="55%" stopColor="#ffe6b8" />
+          <stop offset="100%" stopColor="#d9a56a" />
+        </radialGradient>
+        <linearGradient id={`${id}-metal`} x1="0" x2="1">
+          <stop offset="0%" stopColor={metal} />
+          <stop offset="35%" stopColor="#8f9a92" />
+          <stop offset="55%" stopColor={metal} />
+          <stop offset="100%" stopColor="#0c1411" />
+        </linearGradient>
+        <clipPath id={`${id}-glass`}>
+          <path d={`M${x0 + w * 0.14} ${y0 + h * 0.3} L${x0 + w * 0.86} ${y0 + h * 0.3} L${x0 + w * 0.94} ${y0 + h * 0.52} L${x0 + w * 0.8} ${y0 + h * 0.8} L${x0 + w * 0.2} ${y0 + h * 0.8} L${x0 + w * 0.06} ${y0 + h * 0.52} Z`} />
+        </clipPath>
+      </defs>
+      <Thread x={x0 + w / 2} y={y0 + h * 0.02} />
+      {/* soft light spilling around the lantern */}
+      <ellipse cx={x0 + w / 2} cy={y0 + h * 0.55} rx={w * 1.1} ry={h * 0.6} fill="#ffe9c4" opacity="0.12" className="festive-anim festive-flicker" />
+      {/* ring and dome */}
+      <circle cx={x0 + w / 2} cy={y0 + h * 0.04} r={w * 0.06} fill="none" stroke={metal} strokeWidth="2" />
+      <path d={`M${x0 + w * 0.5} ${y0 + h * 0.07} C${x0 + w * 0.82} ${y0 + h * 0.12} ${x0 + w * 0.9} ${y0 + h * 0.24} ${x0 + w * 0.86} ${y0 + h * 0.3} L${x0 + w * 0.14} ${y0 + h * 0.3} C${x0 + w * 0.1} ${y0 + h * 0.24} ${x0 + w * 0.18} ${y0 + h * 0.12} ${x0 + w * 0.5} ${y0 + h * 0.07} Z`} fill={`url(#${id}-metal)`} />
+      {/* lit glass with a pierced pattern laid over it */}
+      <g clipPath={`url(#${id}-glass)`}>
+        <rect x={x0} y={y0 + h * 0.28} width={w} height={h * 0.55} fill={`url(#${id}-glow)`} className="festive-anim festive-flicker" />
+        {Array.from({ length: 4 }, (_, row) =>
+          Array.from({ length: 5 }, (_, col) => {
+            const cx = x0 + w * (0.1 + col * 0.2) + (row % 2 ? w * 0.1 : 0);
+            const cy = y0 + h * (0.36 + row * 0.12);
+            const r = w * 0.075;
+            return (
+              <path
+                key={`${row}-${col}`}
+                d={`M${cx} ${cy - r} L${cx + r * 0.38} ${cy - r * 0.38} L${cx + r} ${cy} L${cx + r * 0.38} ${cy + r * 0.38} L${cx} ${cy + r} L${cx - r * 0.38} ${cy + r * 0.38} L${cx - r} ${cy} L${cx - r * 0.38} ${cy - r * 0.38} Z`}
+                fill="none"
+                stroke={metal}
+                strokeWidth={w * 0.03}
+                opacity="0.85"
+              />
+            );
+          })
+        )}
+        {[0.3, 0.5, 0.7].map((t) => (
+          <line key={t} x1={x0 + w * t} y1={y0 + h * 0.3} x2={x0 + w * t} y2={y0 + h * 0.8} stroke={metal} strokeWidth={w * 0.035} />
+        ))}
+      </g>
+      {/* base and finial */}
+      <path d={`M${x0 + w * 0.2} ${y0 + h * 0.8} L${x0 + w * 0.8} ${y0 + h * 0.8} L${x0 + w * 0.66} ${y0 + h * 0.88} L${x0 + w * 0.34} ${y0 + h * 0.88} Z`} fill={`url(#${id}-metal)`} />
+      <path d={`M${x0 + w * 0.5} ${y0 + h * 0.88} L${x0 + w * 0.56} ${y0 + h * 0.95} L${x0 + w * 0.5} ${y0 + h} L${x0 + w * 0.44} ${y0 + h * 0.95} Z`} fill={metal} />
+    </svg>
+  );
+}
+
+/** Large crescent moon with a soft halo (Ramadan). */
+function Moon({ size }: { size: number }) {
+  return (
+    <div className="relative" style={{ width: size, height: size }}>
+      <div className="festive-anim festive-halo absolute -inset-[35%] rounded-full bg-[radial-gradient(circle,rgba(253,246,227,0.22),transparent_65%)]" />
+      <svg viewBox="0 0 100 100" width={size} height={size} className="relative">
+        <defs>
+          <radialGradient id="moonlight" cx="35%" cy="60%" r="70%">
+            <stop offset="0%" stopColor="#fffaf0" />
+            <stop offset="70%" stopColor="#f6ecd2" />
+            <stop offset="100%" stopColor="#e3d3ae" />
+          </radialGradient>
+          <mask id="crescent-cut">
+            <rect width="100" height="100" fill="white" />
+            <circle cx="64" cy="38" r="38" fill="black" />
+          </mask>
+        </defs>
+        <circle cx="46" cy="52" r="40" fill="url(#moonlight)" mask="url(#crescent-cut)" />
+        <circle cx="24" cy="62" r="2.4" fill="#d9c79f" opacity="0.5" mask="url(#crescent-cut)" />
+        <circle cx="31" cy="78" r="1.6" fill="#d9c79f" opacity="0.45" mask="url(#crescent-cut)" />
+      </svg>
+    </div>
+  );
+}
+
+/** Very faint eight-point star lattice, as in Islamic geometric art. */
+function GeoLattice({ id, color }: { id: string; color: string }) {
+  return (
+    <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
+      <defs>
+        <pattern id={id} width="80" height="80" patternUnits="userSpaceOnUse">
+          <path d="M40 8 L49 31 L72 40 L49 49 L40 72 L31 49 L8 40 L31 31 Z" fill="none" stroke={color} strokeWidth="1" />
+          <rect x="22" y="22" width="36" height="36" fill="none" stroke={color} strokeWidth="1" transform="rotate(45 40 40)" />
+          <circle cx="0" cy="0" r="6" fill="none" stroke={color} strokeWidth="1" />
+          <circle cx="80" cy="80" r="6" fill="none" stroke={color} strokeWidth="1" />
+          <circle cx="80" cy="0" r="6" fill="none" stroke={color} strokeWidth="1" />
+          <circle cx="0" cy="80" r="6" fill="none" stroke={color} strokeWidth="1" />
+        </pattern>
+        <radialGradient id={`${id}-fade`} cx="75%" cy="35%" r="65%">
+          <stop offset="0%" stopColor="#fff" stopOpacity="1" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <mask id={`${id}-mask`}>
+          <rect width="100%" height="100%" fill={`url(#${id}-fade)`} />
+        </mask>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${id})`} mask={`url(#${id}-mask)`} opacity="0.09" />
+    </svg>
+  );
+}
+
+/** Price tag on a string (Black Friday). */
+function PriceTag({ id, w, string, dark }: { id: string; w: number; string: number; dark?: boolean }) {
+  const h = w * 1.55;
+  const x0 = 10;
+  const y0 = string;
+  return (
+    <svg viewBox={`0 0 ${w + 20} ${string + h + 10}`} width="100%" height="100%" className="block overflow-visible">
+      <defs>
+        <linearGradient id={`${id}-g`} x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0%" stopColor={dark ? "#2a2a2a" : "#ff4d5a"} />
+          <stop offset="55%" stopColor={dark ? "#111111" : "#d62839"} />
+          <stop offset="100%" stopColor={dark ? "#050505" : "#8d1020"} />
+        </linearGradient>
+      </defs>
+      <Thread x={x0 + w / 2} y={y0 + w * 0.22} color="#d1d5db" />
+      <path
+        d={`M${x0 + w / 2} ${y0} L${x0 + w} ${y0 + w * 0.42} L${x0 + w} ${y0 + h - 6} Q${x0 + w} ${y0 + h} ${x0 + w - 6} ${y0 + h} L${x0 + 6} ${y0 + h} Q${x0} ${y0 + h} ${x0} ${y0 + h - 6} L${x0} ${y0 + w * 0.42} Z`}
+        fill={`url(#${id}-g)`}
+      />
+      <path d={`M${x0 + w / 2} ${y0} L${x0 + w} ${y0 + w * 0.42} L${x0 + w} ${y0 + h * 0.5}`} fill="none" stroke="#fff" strokeOpacity="0.25" strokeWidth="1.2" />
+      <circle cx={x0 + w / 2} cy={y0 + w * 0.3} r={w * 0.08} fill="#0a0a0a" stroke="#d1d5db" strokeOpacity="0.6" strokeWidth="1.2" />
+      <rect x={x0 + w * 0.22} y={y0 + h * 0.55} width={w * 0.56} height="2.5" rx="1" fill="#fff" opacity="0.55" />
+      <rect x={x0 + w * 0.22} y={y0 + h * 0.66} width={w * 0.36} height="2.5" rx="1" fill="#fff" opacity="0.35" />
+    </svg>
+  );
+}
+
+/** Rose petals drifting down (Saint-Valentin). */
+function Petals({ seed }: { seed: number }) {
+  const rnd = seeded(seed);
+  return (
+    <>
+      {Array.from({ length: 12 }, (_, i) => {
+        const size = 12 + rnd() * 12;
+        return (
+          <div
+            key={i}
+            className="festive-anim festive-drop absolute -top-10"
+            style={
+              {
+                left: `${40 + rnd() * 58}%`,
+                animationDuration: `${15 + rnd() * 10}s`,
+                animationDelay: `-${rnd() * 25}s`,
+                "--spin": `${(rnd() - 0.5) * 300}deg`,
+              } as Vars
+            }
+          >
+            <svg viewBox="0 0 20 24" width={size} height={size * 1.2} className="block">
+              <defs>
+                <radialGradient id={`petal-${i}`} cx="40%" cy="35%" r="75%">
+                  <stop offset="0%" stopColor={i % 3 === 0 ? "#ffd1dc" : "#f43f5e"} />
+                  <stop offset="100%" stopColor={i % 3 === 0 ? "#e8879c" : "#881337"} />
+                </radialGradient>
+              </defs>
+              <path d="M10 1 C17 5 19 14 13 22 C11 23.5 9 23.5 7 22 C1 14 3 5 10 1 Z" fill={`url(#petal-${i})`} opacity="0.85" />
+            </svg>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+/** Ribbons of fabric in the flag colours, drifting down (fête nationale). */
+function FlagConfetti({ seed }: { seed: number }) {
+  const rnd = seeded(seed);
+  const colors = ["#ef2b2d", "#009e49", "#ef2b2d", "#009e49", "#f6efe2"];
+  return (
+    <>
+      {Array.from({ length: 16 }, (_, i) => (
+        <div
+          key={i}
+          className="festive-anim festive-drop absolute -top-10"
+          style={
+            {
+              left: `${42 + rnd() * 56}%`,
+              animationDuration: `${14 + rnd() * 10}s`,
+              animationDelay: `-${rnd() * 24}s`,
+              "--spin": `${(rnd() - 0.5) * 420}deg`,
+            } as Vars
+          }
+        >
+          <span
+            className="block rounded-[1px]"
+            style={{ width: 5 + rnd() * 3, height: 14 + rnd() * 8, background: colors[i % colors.length], opacity: 0.9 }}
+          />
+        </div>
+      ))}
+    </>
+  );
+}
+
 /* ------------------------------ the hero ------------------------------ */
 
 function useParallax() {
@@ -536,6 +832,194 @@ function NouvelAnHero() {
   );
 }
 
-export default function FestiveHero({ decor }: { decor: "noel" | "nouvel-an" }) {
-  return decor === "noel" ? <NoelHero /> : <NouvelAnHero />;
+type HeroText = { kicker: string; caps: string; script: string; scriptSize?: string; subtitle: string; kickerColor: string };
+
+function HeroShell({ background, text, children }: { background: string; text: HeroText; children: ReactNode }) {
+  const ref = useParallax();
+  return (
+    <section
+      ref={ref}
+      className="festive-hero relative isolate flex min-h-[700px] items-end overflow-hidden md:min-h-[640px] md:items-center"
+      style={{ background }}
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        {children}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_70%,rgba(0,0,0,0.6),transparent_60%)]" />
+      </div>
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-16 pt-10 md:px-8 md:py-28">
+        <div className="max-w-xl animate-fade-up">
+          <p className="mb-6 text-[11px] font-semibold uppercase tracking-[0.45em]" style={{ color: text.kickerColor }}>
+            {text.kicker}
+          </p>
+          <p className="font-elegant text-2xl font-medium uppercase tracking-[0.5em] text-white/90 md:text-3xl">{text.caps}</p>
+          <h1 className={`font-script mt-3 leading-[0.95] text-[#f6efe2] drop-shadow-[0_6px_30px_rgba(0,0,0,0.45)] ${text.scriptSize ?? "text-[5rem] md:text-[7.5rem]"}`}>
+            {text.script}
+          </h1>
+          <p className="mt-5 max-w-sm text-base leading-relaxed text-white/75">{text.subtitle}</p>
+          <Actions />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function IndependanceHero() {
+  return (
+    <HeroShell
+      background="radial-gradient(ellipse 90% 80% at 78% 25%, #11603a 0%, #07331d 45%, #021309 100%)"
+      text={{
+        kicker: "Burkina Faso · 11 décembre",
+        caps: "Bonne fête",
+        script: "nationale",
+        subtitle: "Des épices pour célébrer le Faso en famille, autour d'un bon plat.",
+        kickerColor: "rgba(246,239,226,0.8)",
+      }}
+    >
+      <Bokeh seed={1960} count={20} colors={["255 236 214", "239 43 45", "0 158 73", "255 255 255", "239 43 45"]} />
+      <HangingObject left="62%" w={66} h={190} depth={10} blur={2} swing={6.4} delay={1.2}>
+        <FacetedStar size={46} string={140} color={{ light: "#ffe27a", mid: "#f2c94c", dark: "#a8841f" }} />
+      </HangingObject>
+      <Hanging id="i-red" left="74%" r={78} string={80} depth={22} swing={7} delay={0.3} finish={FINISH.red} pattern="plain" ink="#fff" />
+      <HangingObject left="86%" w={130} h={340} depth={26} swing={7.6} delay={2.1}>
+        <FacetedStar size={110} string={220} color={{ light: "#ffe27a", mid: "#f2c94c", dark: "#a8841f" }} />
+      </HangingObject>
+      <Hanging id="i-green" left="95%" r={50} string={150} depth={18} swing={5.8} delay={3} finish={FINISH.pine} pattern="bands" ink="#f6efe2" />
+      <FlagConfetti seed={811} />
+    </HeroShell>
+  );
+}
+
+function SaintValentinHero() {
+  return (
+    <HeroShell
+      background="radial-gradient(ellipse 90% 80% at 78% 25%, #6f1238 0%, #2f0716 48%, #12030a 100%)"
+      text={{
+        kicker: "14 février",
+        caps: "Bonne",
+        script: "Saint-Valentin",
+        scriptSize: "text-[3.6rem] md:text-[6rem]",
+        subtitle: "Un dîner à deux mérite des saveurs d'exception.",
+        kickerColor: "rgba(253,205,218,0.85)",
+      }}
+    >
+      <Bokeh seed={214} count={20} colors={["255 214 224", "244 63 94", "255 236 214", "253 164 175"]} />
+      <HangingObject left="62%" w={66} h={210} depth={10} blur={2} swing={6} delay={1}>
+        <GlassHeart id="h-far" size={46} string={150} finish={FINISH.pearl} />
+      </HangingObject>
+      <HangingObject left="74%" w={150} h={230} depth={22} swing={6.8} delay={0.4}>
+        <GlassHeart id="h-big" size={130} string={90} finish={{ base: "#c8102e", light: "#ff7a8a", dark: "#4a0410" }} />
+      </HangingObject>
+      <HangingObject left="88%" w={110} h={330} depth={26} swing={7.4} delay={2.2}>
+        <GlassHeart id="h-rose" size={90} string={230} finish={{ base: "#f4a7b9", light: "#ffffff", dark: "#9c3d55" }} />
+      </HangingObject>
+      <Petals seed={14} />
+    </HeroShell>
+  );
+}
+
+function RamadanHero() {
+  return (
+    <HeroShell
+      background="radial-gradient(ellipse 90% 80% at 78% 25%, #175565 0%, #0b2b34 48%, #04141a 100%)"
+      text={{
+        kicker: "NURIBA vous souhaite un",
+        caps: "Ramadan",
+        script: "Moubarak",
+        subtitle: "Des épices pour des repas de rupture du jeûne pleins de saveurs.",
+        kickerColor: "rgba(253,246,227,0.8)",
+      }}
+    >
+      <GeoLattice id="r-lattice" color="#fdf6e3" />
+      <Bokeh seed={9} count={16} colors={["253 246 227", "255 233 196", "120 190 200"]} />
+      <div className="festive-layer absolute right-[4%] top-[8%] hidden md:block" style={{ "--depth": 6 } as Vars}>
+        <Moon size={150} />
+      </div>
+      <HangingObject left="62%" w={60} h={230} depth={12} blur={1.5} swing={6.6} delay={1.3}>
+        <Lantern id="r-l1" size={40} string={150} metal="#1c3a35" />
+      </HangingObject>
+      <HangingObject left="73%" w={100} h={290} depth={22} swing={7.2} delay={0.2}>
+        <Lantern id="r-l2" size={80} string={130} metal="#1c3a35" />
+      </HangingObject>
+      <HangingObject left="84%" w={70} h={360} depth={18} swing={6} delay={2.4}>
+        <Lantern id="r-l3" size={52} string={250} metal="#1c3a35" />
+      </HangingObject>
+    </HeroShell>
+  );
+}
+
+function TabaskiHero() {
+  return (
+    <HeroShell
+      background="radial-gradient(ellipse 90% 80% at 76% 35%, #2f6a4d 0%, #12301f 50%, #061409 100%)"
+      text={{
+        kicker: "Aïd el-Kébir",
+        caps: "Bonne fête de",
+        script: "Tabaski",
+        subtitle: "Nos épices pour viande et grillades, prêtes pour le repas de fête.",
+        kickerColor: "rgba(253,246,227,0.8)",
+      }}
+    >
+      <GeoLattice id="t-lattice" color="#f3ead8" />
+      <div className="absolute right-[10%] top-[30%] h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(255,233,196,0.22),transparent_65%)]" />
+      <Bokeh seed={1447} count={22} colors={["255 233 196", "255 244 220", "255 233 196", "160 210 170"]} />
+      <HangingObject left="60%" w={56} h={200} depth={10} blur={2} swing={6.4} delay={1}>
+        <Lantern id="t-l1" size={36} string={130} metal="#3a2f25" />
+      </HangingObject>
+      <HangingObject left="70%" w={90} h={300} depth={20} swing={7} delay={2.6}>
+        <Lantern id="t-l2" size={70} string={160} metal="#3a2f25" />
+      </HangingObject>
+      <HangingObject left="82%" w={120} h={300} depth={26} swing={7.8} delay={0.5}>
+        <Lantern id="t-l3" size={100} string={90} metal="#3a2f25" />
+      </HangingObject>
+      <HangingObject left="93%" w={66} h={360} depth={16} swing={5.8} delay={3.4}>
+        <Lantern id="t-l4" size={46} string={260} metal="#3a2f25" />
+      </HangingObject>
+    </HeroShell>
+  );
+}
+
+function BlackFridayHero() {
+  return (
+    <HeroShell
+      background="radial-gradient(ellipse 90% 80% at 78% 25%, #262626 0%, #0d0d0d 50%, #000000 100%)"
+      text={{
+        kicker: "NURIBA",
+        caps: "Black",
+        script: "Friday",
+        subtitle: "Découvrez nos prix du moment sur toute la gamme.",
+        kickerColor: "rgba(230,57,70,0.9)",
+      }}
+    >
+      <div className="absolute right-[12%] top-[20%] h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(230,57,70,0.18),transparent_65%)]" />
+      <Bokeh seed={1124} count={14} colors={["255 255 255", "230 57 70", "180 180 180"]} />
+      <div className="festive-anim festive-sweep absolute -inset-y-10 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+      <Hanging id="b-ball" left="63%" r={40} string={170} depth={10} blur={1.5} swing={6.2} delay={1.4} finish={{ base: "#1a1a1a", light: "#6b6b6b", dark: "#000000" }} pattern="plain" ink="#fff" />
+      <HangingObject left="74%" w={110} h={300} depth={22} swing={7} delay={0.2}>
+        <PriceTag id="b-t1" w={90} string={150} />
+      </HangingObject>
+      <HangingObject left="86%" w={90} h={370} depth={26} swing={7.6} delay={2.3}>
+        <PriceTag id="b-t2" w={70} string={250} dark />
+      </HangingObject>
+      <Hanging id="b-red" left="95%" r={46} string={110} depth={18} swing={5.6} delay={3} finish={FINISH.red} pattern="plain" ink="#fff" />
+    </HeroShell>
+  );
+}
+
+export default function FestiveHero({ decor }: { decor: Decor }) {
+  switch (decor) {
+    case "noel":
+      return <NoelHero />;
+    case "nouvel-an":
+      return <NouvelAnHero />;
+    case "independance":
+      return <IndependanceHero />;
+    case "saint-valentin":
+      return <SaintValentinHero />;
+    case "ramadan":
+      return <RamadanHero />;
+    case "tabaski":
+      return <TabaskiHero />;
+    case "black-friday":
+      return <BlackFridayHero />;
+  }
 }
