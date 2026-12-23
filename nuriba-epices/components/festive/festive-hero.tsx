@@ -16,7 +16,7 @@ type Vars = CSSProperties & Record<`--${string}`, string | number>;
 /* --------------------------- ornament drawing --------------------------- */
 
 type Finish = { base: string; light: string; dark: string };
-type Pattern = "snowflake" | "stars" | "dots" | "bands" | "plain";
+type Pattern = "snowflake" | "stars" | "dots" | "bands" | "plain" | "flag";
 
 const FINISH: Record<string, Finish> = {
   red: { base: "#b3121c", light: "#ff6a5c", dark: "#3d0306" },
@@ -176,6 +176,14 @@ function Ornament({
           <>
             <ellipse cx={cx} cy={cy - r * 0.18} rx={r * 1.02} ry={r * 0.2} fill="none" stroke={ink} strokeWidth={r * 0.06} />
             <ellipse cx={cx} cy={cy + r * 0.22} rx={r * 1.02} ry={r * 0.24} fill="none" stroke={ink} strokeWidth={r * 0.03} opacity="0.8" />
+          </>
+        )}
+        {pattern === "flag" && (
+          // Burkina Faso flag painted on the glass: red over green, yellow star
+          <>
+            <rect x={cx - r} y={cy - r} width={r * 2} height={r} fill="#ef2b2d" opacity="0.9" />
+            <rect x={cx - r} y={cy} width={r * 2} height={r} fill="#009e49" opacity="0.9" />
+            <polygon points={starPoints(cx, cy, r * 0.34)} fill="#fcd116" />
           </>
         )}
         <circle cx={cx} cy={cy} r={r} fill={`url(#${id}-shade)`} />
@@ -885,7 +893,7 @@ function IndependanceHero() {
       <HangingObject left="62%" w={66} h={190} depth={10} blur={2} swing={6.4} delay={1.2}>
         <FacetedStar size={46} string={140} color={{ light: "#ffe27a", mid: "#f2c94c", dark: "#a8841f" }} />
       </HangingObject>
-      <Hanging id="i-red" left="74%" r={78} string={80} depth={22} swing={7} delay={0.3} finish={FINISH.red} pattern="plain" ink="#fff" />
+      <Hanging id="i-flag" left="74%" r={84} string={80} depth={22} swing={7} delay={0.3} finish={FINISH.red} pattern="flag" ink="#fff" />
       <HangingObject left="86%" w={130} h={340} depth={26} swing={7.6} delay={2.1}>
         <FacetedStar size={110} string={220} color={{ light: "#ffe27a", mid: "#f2c94c", dark: "#a8841f" }} />
       </HangingObject>
