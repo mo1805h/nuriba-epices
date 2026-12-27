@@ -4,7 +4,7 @@ import { CartProvider } from "@/context/cart-context";
 import { SettingsProvider } from "@/context/settings-context";
 import { getTheme, themeCss } from "@/lib/themes";
 import PageTracker from "@/components/analytics/page-tracker";
-import { JsonLd, SITE_URL, absoluteUrl, getInitialSiteData } from "@/lib/seo";
+import { JsonLd, OG_IMAGE, SITE_URL, absoluteUrl, getInitialSiteData } from "@/lib/seo";
 
 // NOTE: next/font/google requires network access at build time to fetch
 // font files. To keep this Phase 1 build resilient in any environment
@@ -18,37 +18,39 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "NURIBA Épices — Épices naturelles à Ouagadougou, Burkina Faso",
+    default: "NURIBA Épices — Épices de Turquie à Ouagadougou, Burkina Faso",
     template: "%s | NURIBA Épices",
   },
   description:
-    "Épices naturelles premium à Ouagadougou : poivre noir, Maji, curry, paprika, curcuma, épices pour viande et poulet. Commande par WhatsApp, livraison à Ouagadougou, prix en FCFA.",
+    "Épices importées de Turquie à Ouagadougou : épices pour frites, poulet, viande, mélange 6 épices, poivre noir. Sachet de 50 g à 1 000 F CFA, commande WhatsApp et livraison.",
   keywords: [
-    "épices",
     "épices Ouagadougou",
-    "épices Burkina Faso",
+    "épices turques Ouagadougou",
+    "épices de Turquie Burkina Faso",
+    "épices pour frites Ouagadougou",
+    "épices poulet Ouagadougou",
+    "épices viande Ouagadougou",
+    "mélange 6 épices",
     "acheter épices Ouagadougou",
-    "épices naturelles",
+    "livraison épices Ouagadougou",
     "poivre noir Ouagadougou",
-    "curry",
-    "curcuma",
-    "paprika",
-    "Maji",
-    "épices viande",
-    "épices poulet",
+    "épices Burkina Faso",
     "NURIBA",
   ],
   applicationName: "NURIBA Épices",
   alternates: { canonical: "/" },
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, "max-image-preview": "large" },
   openGraph: {
-    title: "NURIBA Épices — Épices naturelles à Ouagadougou",
-    description: "La saveur qui transforme vos plats. Épices naturelles premium livrées à Ouagadougou.",
+    title: "NURIBA Épices — Épices de Turquie à Ouagadougou",
+    description:
+      "Épices pour frites, poulet, viande et mélange 6 épices. Sachet de 50 g à 1 000 F CFA. Commande sur WhatsApp, livraison à Ouagadougou.",
     url: "/",
     siteName: "NURIBA Épices",
     locale: "fr_BF",
     type: "website",
+    images: [OG_IMAGE],
   },
+  twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
   ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
     : {}),
@@ -68,11 +70,15 @@ export default async function RootLayout({
     "@context": "https://schema.org",
     "@type": "Store",
     name: "NURIBA Épices",
-    description: "Épices naturelles premium importées et vendues à Ouagadougou, Burkina Faso.",
+    description:
+      "Épices importées de Turquie et vendues à Ouagadougou, Burkina Faso : épices pour frites, poulet, viande, mélange 6 épices. Commande par WhatsApp.",
     url: SITE_URL,
     logo: absoluteUrl(settings?.logo),
     image: absoluteUrl(settings?.logo),
-    telephone: settings?.phone?.split("/")[0].trim() || "+226 70 54 56 57",
+    telephone: settings?.whatsapp_number
+      ? `+${settings.whatsapp_number.replace(/\D/g, "")}`
+      : settings?.phone?.split("/")[0].trim() || undefined,
+    priceRange: "1 000 F CFA",
     email: settings?.email || undefined,
     currenciesAccepted: "XOF",
     areaServed: { "@type": "City", name: "Ouagadougou" },
@@ -82,6 +88,15 @@ export default async function RootLayout({
       addressCountry: "BF",
     },
     sameAs: sameAs.length ? sameAs : undefined,
+  };
+  // Tells Google the site's name, shown above the link in search results
+  const websiteData = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "NURIBA Épices",
+    alternateName: "NURIBA",
+    url: SITE_URL,
+    inLanguage: "fr",
   };
   return (
     <html lang="fr">
@@ -93,6 +108,7 @@ export default async function RootLayout({
       </head>
       <body className="font-sans antialiased bg-page text-[#1C1C1C]">
         <JsonLd data={storeData} />
+        <JsonLd data={websiteData} />
         <PageTracker />
         <SettingsProvider initial={initial ?? undefined}>
           <CartProvider>{children}</CartProvider>

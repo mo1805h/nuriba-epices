@@ -8,6 +8,14 @@ export const SITE_URL = (
 
 export const SITE_NAME = "NURIBA Épices";
 
+// Picture shown when a link to the site is shared (WhatsApp, Facebook, Google)
+export const OG_IMAGE = {
+  url: "/images/og-nuriba.jpg",
+  width: 1200,
+  height: 630,
+  alt: "NURIBA Épices : épices de Turquie à Ouagadougou, sachet de 50 g à 1 000 F CFA, commande sur WhatsApp",
+};
+
 export interface SeoProduct {
   slug: string;
   name: string;
