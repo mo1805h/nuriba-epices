@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useSettings } from "@/context/settings-context";
 import { supabase } from "@/lib/supabase";
 import { MAX_VIDEO_MB, captureVideoPoster, deleteRecipeVideo, uploadImage, uploadRecipeVideo } from "@/lib/upload";
 import type { RecipeVideo } from "@/types";
@@ -8,9 +9,10 @@ import ImageUploadField from "@/components/admin/image-upload-field";
 
 type Draft = Omit<RecipeVideo, "id" | "sort_order"> & { id?: string };
 
-const EMPTY: Draft = { title: "", description: "", video_url: "", poster_url: null, active: true };
+const EMPTY: Draft = { title: "", description: "", video_url: "", poster_url: null, items: [], active: true };
 
 export default function AdminRecipes() {
+  const { products } = useSettings();
   const [rows, setRows] = useState<RecipeVideo[]>([]);
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -57,6 +59,17 @@ export default function AdminRecipes() {
     }
   }
 
+  function setSpice(productId: string, quantity: number) {
+    setDraft((d) => {
+      if (!d) return d;
+      const items = d.items ?? [];
+      if (quantity <= 0) return { ...d, items: items.filter((it) => it.product_id !== productId) };
+      if (!items.some((it) => it.product_id === productId))
+        return { ...d, items: [...items, { product_id: productId, quantity }] };
+      return { ...d, items: items.map((it) => (it.product_id === productId ? { ...it, quantity } : it)) };
+    });
+  }
+
   async function save() {
     if (!draft) return;
     if (draft.title.trim().length < 2) return setError("Donnez un titre à la recette.");
@@ -68,6 +81,7 @@ export default function AdminRecipes() {
       description: draft.description?.trim() || null,
       video_url: draft.video_url,
       poster_url: draft.poster_url || null,
+      items: (draft.items ?? []).filter((it) => products.some((p) => p.id === it.product_id)),
       active: draft.active,
     };
     const { error: err } = draft.id
@@ -166,6 +180,29 @@ export default function AdminRecipes() {
               className="w-full rounded-lg border border-border-soft px-3 py-2 text-sm"
             />
           </div>
+          <fieldset>
+            <legend className="admin-label">Épices utilisées (les clients pourront les commander en un clic)</legend>
+            <ul className="divide-y divide-border-soft rounded-lg border border-border-soft">
+              {products.map((p) => {
+                const q = draft.items?.find((it) => it.product_id === p.id)?.quantity ?? 0;
+                return (
+                  <li key={p.id} className="flex min-h-12 items-center justify-between gap-3 px-3">
+                    <label className="flex flex-1 items-center gap-3 py-3 text-sm font-semibold text-deep-green">
+                      <input type="checkbox" checked={q > 0} onChange={(e) => setSpice(p.id, e.target.checked ? 1 : 0)} />
+                      {p.name.trim()}
+                    </label>
+                    {q > 0 && (
+                      <div className="flex items-center gap-1">
+                        <button type="button" onClick={() => setSpice(p.id, q - 1)} className="h-9 w-9 rounded-lg bg-border-soft font-bold" aria-label={`Moins de ${p.name.trim()}`}>−</button>
+                        <span className="w-6 text-center text-sm font-bold">{q}</span>
+                        <button type="button" onClick={() => setSpice(p.id, q + 1)} className="h-9 w-9 rounded-lg bg-border-soft font-bold" aria-label={`Plus de ${p.name.trim()}`}>+</button>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </fieldset>
           <div>
             <label className="admin-label" htmlFor="recipe-text">Ingrédients et étapes (facultatif)</label>
             <textarea
@@ -214,7 +251,9 @@ export default function AdminRecipes() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-deep-green">{r.title}</p>
-                <p className="text-xs text-muted">{r.active ? "Visible sur le site" : "Masquée"}</p>
+                <p className="text-xs text-muted">{r.active ? "Visible sur le site" : "Masquée"} ·{" "}
+                  {r.items?.length ? `${r.items.length} épice${r.items.length > 1 ? "s" : ""}` : "aucune épice indiquée"}
+                </p>
               </div>
               <div className="flex flex-wrap gap-1">
                 <button onClick={() => move(i, -1)} disabled={i === 0} className="rounded border border-border-soft px-2 text-xs disabled:opacity-30" aria-label="Monter">↑</button>

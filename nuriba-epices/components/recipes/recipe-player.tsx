@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import RecipeSpices from "@/components/recipes/recipe-spices";
 import type { RecipeVideo } from "@/types";
 
-/** Opens one recipe: the video, then its title and steps. */
+/** Opens one recipe: the video, the spices to order, then the steps. */
 export default function RecipePlayer({ recipe, onClose }: { recipe: RecipeVideo; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
@@ -27,7 +28,7 @@ export default function RecipePlayer({ recipe, onClose }: { recipe: RecipeVideo;
         role="dialog"
         aria-modal="true"
         aria-label={recipe.title}
-        className="max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl"
+        className="flex max-h-[94dvh] w-full max-w-md flex-col overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-white px-5 py-3">
@@ -40,8 +41,10 @@ export default function RecipePlayer({ recipe, onClose }: { recipe: RecipeVideo;
           controls
           autoPlay
           playsInline
-          className="max-h-[70dvh] w-full bg-ink object-contain"
+          className="max-h-[55dvh] w-full shrink-0 bg-ink object-contain"
         />
+        {/* Closing the video lets the cart open in front */}
+        <RecipeSpices recipe={recipe} onAdded={onClose} />
         {recipe.description && (
           <p className="whitespace-pre-line p-5 text-sm leading-relaxed text-[#444]">{recipe.description}</p>
         )}

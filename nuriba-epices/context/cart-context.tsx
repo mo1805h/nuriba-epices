@@ -14,6 +14,8 @@ import { useSettings } from "@/context/settings-context";
 interface CartContextValue {
   items: CartItem[];
   addItem: (product: Product, quantity?: number) => void;
+  /** Adds several products at once (e.g. all the spices of a recipe). */
+  addItems: (lines: { product: Product; quantity: number }[]) => void;
   addPack: (pack: Pack, choices?: PackChoice[]) => void;
   removeItem: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
@@ -64,27 +66,29 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [storedItems, hydrated]);
 
   function addItem(product: Product, quantity = 1) {
-    track("add_to_cart", { items: [{ name: product.name, quantity }] });
-    setItems((prev) => {
-      const existing = prev.find((i) => i.productId === product.id);
-      if (existing) {
-        return prev.map((i) =>
-          i.productId === product.id
-            ? { ...i, quantity: i.quantity + quantity }
-            : i
-        );
-      }
-      return [
-        ...prev,
-        {
-          productId: product.id,
-          name: product.name,
-          price: getPricing(product).price,
-          image: product.image,
-          quantity,
-        },
-      ];
-    });
+    addItems([{ product, quantity }]);
+  }
+
+  function addItems(lines: { product: Product; quantity: number }[]) {
+    if (lines.length === 0) return;
+    track("add_to_cart", { items: lines.map((l) => ({ name: l.product.name, quantity: l.quantity })) });
+    setItems((prev) =>
+      lines.reduce<CartItem[]>((cart, { product, quantity }) => {
+        if (cart.some((i) => i.productId === product.id)) {
+          return cart.map((i) => (i.productId === product.id ? { ...i, quantity: i.quantity + quantity } : i));
+        }
+        return [
+          ...cart,
+          {
+            productId: product.id,
+            name: product.name,
+            price: getPricing(product).price,
+            image: product.image,
+            quantity,
+          },
+        ];
+      }, prev)
+    );
     setIsOpen(true);
   }
 
@@ -144,6 +148,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       value={{
         items,
         addItem,
+        addItems,
         addPack,
         removeItem,
         updateQuantity,
