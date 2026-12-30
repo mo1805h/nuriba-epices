@@ -8,6 +8,7 @@ import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { useCart } from "@/context/cart-context";
 import { formatFCFA } from "@/lib/utils";
+import { choicesLabel } from "@/lib/packs";
 
 export default function CartPage() {
   const { items, updateQuantity, removeItem, totalPrice } = useCart();
@@ -59,6 +60,7 @@ export default function CartPage() {
                     <p className="font-display font-bold text-deep-green">
                       {item.name}
                     </p>
+                    {item.choices && <p className="text-sm text-deep-green">{choicesLabel(item.choices)}</p>}
                     <p className="text-sm text-muted">
                       {formatFCFA(item.price)} / unité
                     </p>

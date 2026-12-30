@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { useSettings } from "@/context/settings-context";
 import { formatFCFA } from "@/lib/utils";
 import type { Pack } from "@/types";
+import { packNormalPrice } from "@/lib/packs";
 import ImageUploadField from "@/components/admin/image-upload-field";
 
 type Draft = Omit<Pack, "id" | "sort_order"> & { id?: string; sort_order?: number };
@@ -41,7 +42,7 @@ export default function AdminPacks() {
   async function save() {
     if (!draft) return;
     if (draft.name.trim().length < 2) return setError("Donnez un nom au pack.");
-    if (draft.items.length === 0) return setError("Ajoutez au moins un produit au pack.");
+    if (!draft.choose_count && draft.items.length === 0) return setError("Ajoutez au moins un produit au pack.");
     if (!(draft.price > 0)) return setError("Indiquez le prix du pack.");
     setSaving(true);
     setError("");
@@ -51,6 +52,7 @@ export default function AdminPacks() {
       description: draft.description?.trim() || null,
       image: draft.image || null,
       items: draft.items,
+      choose_count: draft.choose_count || null,
       price: Math.round(draft.price),
       active: draft.active,
     };
@@ -83,7 +85,7 @@ export default function AdminPacks() {
           <button
             onClick={() => {
               setError("");
-              setDraft({ name: "", slug: "", description: "", image: null, items: [], price: 0, active: false });
+              setDraft({ name: "", slug: "", description: "", image: null, items: [], price: 0, active: false, choose_count: null });
             }}
             className="rounded-full bg-deep-green px-4 py-2 text-xs font-bold text-white"
           >
@@ -120,7 +122,34 @@ export default function AdminPacks() {
             />
           </div>
 
-          <div>
+          <div className="rounded-xl bg-cream p-3">
+            <label className="flex items-center gap-2 text-sm font-semibold text-deep-green">
+              <input
+                type="checkbox"
+                checked={!!draft.choose_count}
+                onChange={(e) => setDraft({ ...draft, choose_count: e.target.checked ? 3 : null })}
+              />
+              Épices au choix du client
+            </label>
+            {!!draft.choose_count && (
+              <label className="mt-2 flex items-center gap-2 text-sm">
+                Nombre d&apos;épices à choisir
+                <input
+                  type="number"
+                  min={1}
+                  max={20}
+                  value={draft.choose_count}
+                  onChange={(e) =>
+                    setDraft({ ...draft, choose_count: Math.min(20, Math.max(1, Math.round(Number(e.target.value)) || 1)) })
+                  }
+                  className="w-20 rounded-lg border border-border-soft bg-white px-3 py-2 text-sm"
+                />
+              </label>
+            )}
+            <p className="mt-1 text-xs text-muted">Le client choisit parmi toutes les épices en stock.</p>
+          </div>
+
+          <div hidden={!!draft.choose_count}>
             <label className="admin-label">Produits du pack</label>
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
               {products.map((p) => {
@@ -147,7 +176,7 @@ export default function AdminPacks() {
               onChange={(e) => setDraft({ ...draft, price: Number(e.target.value) })}
               className="w-40 rounded-lg border border-border-soft px-3 py-2 text-sm"
             />
-            {draft.items.length > 0 && (
+            {!draft.choose_count && draft.items.length > 0 && (
               <p className="mt-1 text-xs text-muted">
                 Prix normal des produits : {formatFCFA(normalPrice(draft.items))}
                 {draft.price > 0 && normalPrice(draft.items) > draft.price && (
@@ -185,7 +214,7 @@ export default function AdminPacks() {
       ) : (
         <ul className="space-y-3">
           {bundles.map((b) => {
-            const normal = normalPrice(b.items);
+            const normal = packNormalPrice(b, products);
             const firstImg = b.image || products.find((p) => p.id === b.items[0]?.product_id)?.image;
             return (
               <li key={b.id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-border-soft bg-white p-4">
@@ -195,7 +224,7 @@ export default function AdminPacks() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-deep-green">{b.name}</p>
                   <p className="text-xs text-muted">
-                    {b.items.map((it) => `${it.quantity > 1 ? it.quantity + "× " : ""}${products.find((p) => p.id === it.product_id)?.name ?? "?"}`).join(", ")}
+                    {b.choose_count ? `${b.choose_count} épices au choix du client` : b.items.map((it) => `${it.quantity > 1 ? it.quantity + "× " : ""}${products.find((p) => p.id === it.product_id)?.name ?? "?"}`).join(", ")}
                   </p>
                   <p className="text-sm">
                     <b className="text-spice">{formatFCFA(b.price)}</b>

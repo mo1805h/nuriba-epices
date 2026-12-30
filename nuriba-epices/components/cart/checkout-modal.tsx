@@ -14,6 +14,7 @@ import {
   estimateTotal,
   whatsappUrl,
 } from "@/lib/checkout";
+import { itemLabel } from "@/lib/packs";
 import PaymentInfo from "@/components/cart/payment-info";
 
 export default function CheckoutModal({ onClose }: { onClose: () => void }) {
@@ -78,7 +79,13 @@ export default function CheckoutModal({ onClose }: { onClose: () => void }) {
 
     const payload = items.map((it) =>
       it.bundleId
-        ? { bundle_id: it.bundleId, quantity: it.quantity }
+        ? {
+            bundle_id: it.bundleId,
+            quantity: it.quantity,
+            ...(it.choices?.length
+              ? { choices: it.choices.map((c) => ({ product_id: c.product_id, quantity: c.quantity })) }
+              : {}),
+          }
         : { product_id: it.productId, quantity: it.quantity }
     );
 
@@ -123,7 +130,7 @@ export default function CheckoutModal({ onClose }: { onClose: () => void }) {
       orderNumber,
       phoneLast4: p.replace(/[^\d]/g, "").slice(-4),
       name: n,
-      items: items.map((it) => ({ name: it.name, quantity: it.quantity, price: it.price })),
+      items: items.map((it) => ({ name: itemLabel(it), quantity: it.quantity, price: it.price })),
       subtotal: totalPrice,
       total,
       codePercent: appliedPct,

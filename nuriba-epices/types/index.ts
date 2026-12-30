@@ -38,6 +38,26 @@ export interface Pack {
   price: number;
   active: boolean;
   sort_order: number;
+  /** When set, the customer picks this many spices ("au choix") and `items` is ignored. */
+  choose_count?: number | null;
+}
+
+/** A spice picked by the customer inside an "au choix" pack. */
+export interface PackChoice {
+  product_id: string;
+  name: string;
+  quantity: number;
+}
+
+/** A cooking video stored in Supabase `recipes`. */
+export interface RecipeVideo {
+  id: string;
+  title: string;
+  description: string | null;
+  video_url: string;
+  poster_url: string | null;
+  active: boolean;
+  sort_order: number;
 }
 
 export interface Bundle {
@@ -52,9 +72,11 @@ export interface Bundle {
 }
 
 export interface CartItem {
-  /** product id, or "pack:<bundle id>" for a pack */
+  /** product id, or "pack:<bundle id>[:<choices>]" for a pack */
   productId: string;
   bundleId?: string;
+  /** spices picked by the customer, for an "au choix" pack */
+  choices?: PackChoice[];
   name: string;
   price: number;
   image: string;

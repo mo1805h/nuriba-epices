@@ -3,22 +3,20 @@
 import { useSettings } from "@/context/settings-context";
 import { formatFCFA } from "@/lib/utils";
 import Link from "next/link";
+import { isPackVisible, packNormalPrice } from "@/lib/packs";
 import { isRunning } from "@/lib/promotions";
 import { FestiveBannerTexture } from "@/components/festive/festive-sky";
 
 export default function PromoBanner() {
   const { settings, promotions, bundles: packs, products } = useSettings();
   const running = promotions.filter((p) => isRunning(p) && p.show_banner);
-  const pack = packs.find((b) => b.active && b.items.length > 0);
+  const pack = packs.find(isPackVisible);
   const bundle = pack
     ? {
         name: pack.name,
         description: pack.description ?? "",
         price: pack.price,
-        oldPrice: pack.items.reduce(
-          (s, it) => s + (products.find((p) => p.id === it.product_id)?.price ?? 0) * it.quantity,
-          0
-        ),
+        oldPrice: packNormalPrice(pack, products),
       }
     : null;
 
