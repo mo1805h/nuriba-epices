@@ -10,6 +10,7 @@ import CartDrawer from "@/components/cart/cart-drawer";
 const NAV_LINKS = [
   { href: "/", label: "Accueil" },
   { href: "/produits", label: "Produits" },
+  { href: "/recettes", label: "Recettes" },
   { href: "/a-propos", label: "À propos" },
   { href: "/suivi", label: "Suivi commande" },
   { href: "/contact", label: "Contact" },

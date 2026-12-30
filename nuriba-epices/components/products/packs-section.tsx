@@ -1,14 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { useCart } from "@/context/cart-context";
 import { useSettings } from "@/context/settings-context";
 import { formatFCFA } from "@/lib/utils";
+import { isPackVisible, packNormalPrice } from "@/lib/packs";
+import type { Pack } from "@/types";
+import PackPicker from "@/components/products/pack-picker";
 
 export default function PacksSection({ title = "Nos packs" }: { title?: string }) {
   const { bundles, products } = useSettings();
   const { addPack } = useCart();
-  const packs = bundles.filter((b) => b.active && b.items.length > 0);
+  const [picking, setPicking] = useState<Pack | null>(null);
+  const packs = bundles.filter(isPackVisible);
   if (packs.length === 0) return null;
 
   return (
@@ -19,10 +24,12 @@ export default function PacksSection({ title = "Nos packs" }: { title?: string }
       </div>
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {packs.map((pack) => {
-          const contents = pack.items
+          const choose = pack.choose_count ?? 0;
+          const available = products.filter((p) => p.inStock);
+          const contents = choose ? available.map((p) => ({ p, q: 1 })) : pack.items
             .map((it) => ({ p: products.find((x) => x.id === it.product_id), q: it.quantity }))
             .filter((x) => x.p);
-          const normal = contents.reduce((s, x) => s + (x.p!.price * x.q), 0);
+          const normal = packNormalPrice(pack, products);
           const saving = normal - pack.price;
           const images = pack.image ? [pack.image] : contents.slice(0, 4).map((x) => x.p!.image);
           return (
@@ -49,21 +56,30 @@ export default function PacksSection({ title = "Nos packs" }: { title?: string }
               <div className="flex flex-1 flex-col p-5">
                 <h3 className="font-display text-xl font-bold text-deep-green">{pack.name}</h3>
                 {pack.description && <p className="mt-1 text-sm text-[#555]">{pack.description}</p>}
-                <ul className="mt-3 flex-1 space-y-1 text-sm text-[#444]">
-                  {contents.map((x) => (
-                    <li key={x.p!.id}>✓ {x.q > 1 ? `${x.q} × ` : ""}{x.p!.name}</li>
-                  ))}
-                </ul>
+                {choose ? (
+                  <div className="mt-3 flex-1 text-sm text-[#444]">
+                    <p className="font-semibold text-deep-green">
+                      Composez votre pack : {choose} épices au choix parmi {available.length}
+                    </p>
+                    <p className="mt-1">{available.map((p) => p.name.trim()).join(", ")}</p>
+                  </div>
+                ) : (
+                  <ul className="mt-3 flex-1 space-y-1 text-sm text-[#444]">
+                    {contents.map((x) => (
+                      <li key={x.p!.id}>✓ {x.q > 1 ? `${x.q} × ` : ""}{x.p!.name}</li>
+                    ))}
+                  </ul>
+                )}
                 <div className="mt-4 flex items-center justify-between border-t border-border-soft pt-4">
                   <div>
                     {saving > 0 && <p className="text-xs text-gray-400 line-through">{formatFCFA(normal)}</p>}
                     <p className="font-display text-2xl font-bold text-spice">{formatFCFA(pack.price)}</p>
                   </div>
                   <button
-                    onClick={() => addPack(pack)}
+                    onClick={() => (choose ? setPicking(pack) : addPack(pack))}
                     className="rounded-xl bg-deep-green px-4 py-2.5 text-sm font-bold text-white hover:bg-mid-green"
                   >
-                    + Ajouter le pack
+                    {choose ? `Choisir mes ${choose} épices` : "+ Ajouter le pack"}
                   </button>
                 </div>
               </div>
@@ -71,6 +87,16 @@ export default function PacksSection({ title = "Nos packs" }: { title?: string }
           );
         })}
       </div>
+      {picking && (
+        <PackPicker
+          pack={picking}
+          onClose={() => setPicking(null)}
+          onConfirm={(choices) => {
+            addPack(picking, choices);
+            setPicking(null);
+          }}
+        />
+      )}
     </section>
   );
 }

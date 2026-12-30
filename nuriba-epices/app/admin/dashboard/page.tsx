@@ -16,6 +16,7 @@ import AdminStats from "@/components/admin/admin-stats";
 import AdminFaq from "@/components/admin/admin-faq";
 import AdminTheme from "@/components/admin/admin-theme";
 import AdminPacks from "@/components/admin/admin-packs";
+import AdminRecipes from "@/components/admin/admin-recipes";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -96,6 +97,7 @@ export default function AdminDashboardPage() {
         {tab === "promotions" && <AdminPromotions />}
         {tab === "homepage" && <AdminHomepage />}
         {tab === "packs" && <AdminPacks />}
+        {tab === "recipes" && <AdminRecipes />}
         {tab === "theme" && <AdminTheme />}
         {tab === "faq" && <AdminFaq />}
         {tab === "reviews" && <AdminReviews />}

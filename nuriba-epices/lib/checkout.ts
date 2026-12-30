@@ -1,5 +1,6 @@
 import type { CartItem } from "@/types";
 import { formatFCFA } from "@/lib/utils";
+import { itemLabel } from "@/lib/packs";
 
 export const LAST_ORDER_KEY = "nuriba_last_order";
 
@@ -41,7 +42,7 @@ export function buildOrderMessage(o: {
   lines.push("Je souhaite passer la commande suivante :");
   lines.push("");
   for (const it of o.items) {
-    lines.push("- " + it.quantity + " x " + it.name + " (" + formatFCFA(it.price * it.quantity) + ")");
+    lines.push("- " + it.quantity + " x " + itemLabel(it) + " (" + formatFCFA(it.price * it.quantity) + ")");
   }
   lines.push("");
   if (o.code && o.codePercent > 0) {

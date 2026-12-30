@@ -8,13 +8,13 @@ import {
   useState,
   ReactNode,
 } from "react";
-import { CartItem, Pack, Product } from "@/types";
+import { CartItem, Pack, PackChoice, Product } from "@/types";
 import { useSettings } from "@/context/settings-context";
 
 interface CartContextValue {
   items: CartItem[];
   addItem: (product: Product, quantity?: number) => void;
-  addPack: (pack: Pack, quantity?: number) => void;
+  addPack: (pack: Pack, choices?: PackChoice[]) => void;
   removeItem: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
@@ -88,20 +88,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setIsOpen(true);
   }
 
-  function addPack(pack: Pack, quantity = 1) {
+  function addPack(pack: Pack, choices?: PackChoice[]) {
+    const quantity = 1;
     track("add_to_cart", { items: [{ name: pack.name, quantity }] });
-    const key = "pack:" + pack.id;
+    // Two packs with different spices stay on separate lines
+    const suffix = choices?.length
+      ? ":" + choices.map((c) => `${c.product_id}x${c.quantity}`).sort().join("+")
+      : "";
+    const key = "pack:" + pack.id + suffix;
     setItems((prev) => {
       const existing = prev.find((i) => i.productId === key);
       if (existing) {
         return prev.map((i) => (i.productId === key ? { ...i, quantity: i.quantity + quantity } : i));
       }
-      const firstProduct = products.find((p) => p.id === pack.items[0]?.product_id);
+      const firstProduct = products.find((p) => p.id === (choices?.[0]?.product_id ?? pack.items[0]?.product_id));
       return [
         ...prev,
         {
           productId: key,
           bundleId: pack.id,
+          ...(choices?.length ? { choices } : {}),
           name: pack.name,
           price: pack.price,
           image: pack.image || firstProduct?.image || "/images/logo.png",

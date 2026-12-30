@@ -53,6 +53,7 @@ export default function Footer() {
               {[
                 { href: "/", label: "Accueil" },
                 { href: "/produits", label: "Produits" },
+                { href: "/recettes", label: "Recettes" },
                 { href: "/a-propos", label: "À propos" },
                 { href: "/suivi", label: "Suivre ma commande" },
                 { href: "/contact", label: "Contact" },

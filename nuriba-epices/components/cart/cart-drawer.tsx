@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { useCart } from "@/context/cart-context";
 import { formatFCFA } from "@/lib/utils";
+import { choicesLabel } from "@/lib/packs";
 import CheckoutModal from "@/components/cart/checkout-modal";
 
 export default function CartDrawer() {
@@ -66,6 +67,7 @@ export default function CartDrawer() {
                     <p className="truncate text-sm font-semibold text-deep-green">
                       {item.name}
                     </p>
+                    {item.choices && <p className="text-xs text-deep-green">{choicesLabel(item.choices)}</p>}
                     <p className="text-xs text-muted">
                       {formatFCFA(item.price * item.quantity)}
                     </p>
