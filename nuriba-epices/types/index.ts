@@ -56,6 +56,8 @@ export interface RecipeVideo {
   description: string | null;
   video_url: string;
   poster_url: string | null;
+  /** spices used in the video, which customers can order in one tap */
+  items: { product_id: string; quantity: number }[];
   active: boolean;
   sort_order: number;
 }

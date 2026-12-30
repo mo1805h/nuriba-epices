@@ -94,6 +94,9 @@ export default function RecipesPage() {
                         </span>
                       </span>
                       <span className="font-display mt-3 block text-lg font-bold leading-snug text-deep-green">{r.title}</span>
+                      {r.items?.length > 0 && (
+                        <span className="mt-1 block text-xs font-semibold text-muted">Voir et commander les épices</span>
+                      )}
                     </button>
                   </li>
                 ))}
